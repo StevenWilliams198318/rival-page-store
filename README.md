@@ -44,9 +44,19 @@ Run the tests with `uv run pytest`. To rebuild the November folder, delete it an
 
 ## Wait choice
 
-Only rate limits (429) are retried: at most 5 tries, waiting 2, 4, 8, then 16 seconds, with a cap of
-30 seconds. The settings are at the top of `page_store/fetcher.py`. Any other error is marked
-as failed at once.
+Only rate limits (429) are retried: at most 3 retries after the first try, waiting 2, 4, then 8 seconds,
+with a cap of 30 seconds.
+
+- **Why wait:** a rate limit means we asked too often, so asking again at once would fail again. A pause
+  gives the limit time to clear.
+- **Why grow the gap:** a short wait is enough for a brief limit. If we are still refused, a longer gap
+  gives the limit more time and sends fewer requests.
+- **Why cap it:** one blocked link can't hold up the other 39. With 3 retries the waits never reach the cap,
+  but it still applies if the number of retries is raised.
+
+A link that is still refused is marked as failed and can be rerun later. Any other error is marked as failed
+at once, because waiting won't bring back a missing page. The settings are at the top of
+`page_store/fetcher.py`.
 
 ## Spec Kit
 

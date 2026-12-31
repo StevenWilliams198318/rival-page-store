@@ -84,8 +84,10 @@ have not been tried. If they fail too, a live run can't replace the missing Nove
 
 ## Retry policy
 
-**Decision**: at most 5 tries on HTTP 429, waiting 2, 4, 8, then 16 seconds, capped at 30. These are the
-user's settings. The Firecrawl library's own retries are switched off so there is one policy.
+**Decision**: at most 3 retries after the first try, on HTTP 429 only, waiting 2, 4, then 8 seconds, capped
+at 30. The stage brief asks for 3 retries. The first version allowed 5 tries in total. The reasons for the
+waits are in the [README](../../README.md#wait-choice). The Firecrawl library's own retries are switched off
+so there is one policy.
 
 ## Fresh pages
 

@@ -52,7 +52,7 @@ def test_rate_limit_is_retried_then_saved():
 
 def test_rate_limit_that_never_clears_is_marked_failed():
     result = fetch(FakeClient(RateLimitError("slow down", 429)))
-    assert result.status == "failed" and result.attempts == 5 and "slow down" in result.reason
+    assert result.status == "failed" and result.attempts == 4 and "slow down" in result.reason
 
 
 @pytest.mark.parametrize("outcome, reason", [
@@ -97,11 +97,11 @@ def test_a_snapshot_is_never_overwritten(tmp_path):
         Snapshot.create(tmp_path / "snap", "Test")
 
 
-def test_waits_are_2_4_8_16_and_only_for_rate_limits():
+def test_waits_are_2_4_8_and_only_for_rate_limits():
     waits = []
     retrying = default_retrying().copy(sleep=waits.append)
     fetch_page(FakeClient(RateLimitError("slow down", 429)), URL, retrying)
-    assert waits == [2, 4, 8, 16]
+    assert waits == [2, 4, 8]
     waits.clear()
     result = fetch_page(FakeClient(InternalServerError("oops", 500)), URL, retrying)
     assert (result.status, result.attempts, waits) == ("failed", 1, [])
