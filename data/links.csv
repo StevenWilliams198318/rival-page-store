@@ -1,0 +1,41 @@
+link_id,amazon_asin,amazon_product_title,product_category,amazon_current_price,amazon_pack_size,amazon_price_floor,rival_retailer,rival_url,rival_item_id,added_to_list_date
+RL-001,B0CZ7K4M9Q,Samsung 65-Inch Class QLED 4K Q80D Smart TV (2024),TV,1299.99,1,1049.00,Walmart,https://www.walmart.com/ip/Samsung-65-Class-QLED-4K-Q80D-Smart-TV-2024/512348870,512348870,2026-11-02
+RL-002,B0CZ7K4M9Q,Samsung 65-Inch Class QLED 4K Q80D Smart TV (2024),TV,1299.99,1,1049.00,Target,https://www.target.com/p/samsung-65-class-qled-4k-q80d-smart-tv-2024/-/A-88461203,88461203,2026-11-02
+RL-003,B0D3LRT8NW,LG 55-Inch Class C4 Series OLED evo 4K Smart TV (2024),TV,1149.99,1,949.00,Walmart,https://www.walmart.com/ip/LG-55-Class-C4-Series-OLED-evo-4K-Smart-TV/795204418,795204418,2026-11-02
+RL-004,B0CHWRXH8B,Apple AirPods Pro 2 with USB-C,Headphones,249.00,1,199.00,Walmart,https://www.walmart.com/ip/Apple-AirPods-Pro-2nd-Generation-with-USB-C/536718204,536718204,2026-11-04
+RL-005,B0D3LRT8NW,LG 55-Inch Class C4 Series OLED evo 4K Smart TV (2024),TV,1149.99,1,949.00,Target,https://www.target.com/p/lg-55-class-c4-series-oled-evo-4k-smart-tv/-/A-89017542,89017542,2026-11-02
+RL-006,B0CHWRXH8B,Apple AirPods Pro 2 with USB-C,Headphones,249.00,1,199.00,Target,https://www.target.com/p/apple-airpods-pro-2nd-generation-with-usb-c/-/A-89123456,89123456,2026-11-04
+RL-007,B0C6H2YQ8M,TCL 75-Inch Class Q6 QLED 4K Smart TV,TV,749.99,1,599.00,Walmart,https://www.walmart.com/ip/TCL-75-Class-Q6-QLED-4K-Smart-TV/603871245,603871245,2026-11-03
+RL-008,B0C6H2YQ8M,TCL 75-Inch Class Q6 QLED 4K Smart TV,TV,749.99,1,599.00,Target,https://www.target.com/p/tcl-75-class-q6-qled-4k-smart-tv/-/A-87954310,87954310,2026-11-03
+RL-009,B0CL5KQ8RM,PlayStation 5 Console Slim Digital Edition,Gaming Console,449.99,1,379.00,Walmart,https://www.walmart.com/ip/PlayStation-5-Console-Slim-Digital-Edition/758301462,758301462,2026-11-09
+RL-010,B0BXN5TQ7V,Hisense 50-Inch Class U6 Series ULED 4K Smart TV,TV,379.99,1,319.00,Target,https://www.target.com/p/hisense-50-class-u6-series-uled-4k-smart-tv/-/A-86730915,86730915,2026-11-12
+RL-011,B0CL5KQ8RM,PlayStation 5 Console Slim Digital Edition,Gaming Console,449.99,1,379.00,Target,https://www.target.com/p/playstation-5-console-slim-digital-edition/-/A-89457013,89457013,2026-11-09
+RL-012,B0BXN5TQ7V,Hisense 50-Inch Class U6 Series ULED 4K Smart TV,TV,379.99,1,319.00,Walmart,https://www.walmart.com/ip/Hisense-50-Class-U6-Series-ULED-4K-Smart-TV/518902374,518902374,2026-11-03
+RL-013,B0DK9W2LQ4,Apple MacBook Air 13-Inch M3 256GB Midnight,Laptop,999.99,1,849.00,Walmart,https://www.walmart.com/ip/Apple-MacBook-Air-13-M3-256GB-Midnight/744019628,744019628,2026-11-04
+RL-014,B0DK9W2LQ4,Apple MacBook Air 13-Inch M3 256GB Midnight,Laptop,999.99,1,849.00,Target,https://www.target.com/p/apple-macbook-air-13-m3-256gb-midnight/-/A-89320147,89320147,2026-11-04
+RL-015,B0D7JQ5NML,Sony WH-1000XM5 Wireless Noise Canceling Headphones Black,Headphones,399.99,1,329.00,Walmart,https://www.walmart.com/ip/Sony-WH-1000XM5-Wireless-Noise-Canceling-Headphones-Black/719045382,719045382,2026-11-07
+RL-016,B0BMQ4Z7TK,"Amazon Echo Dot (5th Gen) Smart Speaker with Alexa, 2-Pack",Smart Speaker,99.98,2,79.00,Walmart,https://www.walmart.com/ip/Amazon-Echo-Dot-5th-Gen-Smart-Speaker-with-Alexa-2-Pack/572904163?athbdg=L1600,572904163,2026-11-08
+RL-017,B0D7JQ5NML,Sony WH-1000XM5 Wireless Noise Canceling Headphones Black,Headphones,399.99,1,329.00,Target,https://www.target.com/p/sony-wh-1000xm5-wireless-noise-canceling-headphones-black/-/A-87650284,87650284,2026-11-07
+RL-018,B0C4MTN7XJ,HP 15.6-Inch Laptop Intel Core i5 16GB 512GB SSD,Laptop,549.99,1,459.00,Walmart,https://www.walmart.com/ip/HP-15-6-Laptop-Intel-Core-i5-16GB-512GB-SSD/627583190,627583190,2026-11-05
+RL-019,B0C4MTN7XJ,HP 15.6-Inch Laptop Intel Core i5 16GB 512GB SSD,Laptop,549.99,1,459.00,Target,https://www.target.com/p/hp-15-6-laptop-intel-core-i5-16gb-512gb-ssd/-/A-88105463,88105463,2026-11-05
+RL-020,B0BMQ4Z7TK,"Amazon Echo Dot (5th Gen) Smart Speaker with Alexa, 2-Pack",Smart Speaker,99.98,2,79.00,Target,https://www.target.com/p/amazon-echo-dot-5th-gen-smart-speaker-with-alexa-2-pack/-/A-89041276,89041276,2026-11-08
+RL-021,B0BF9HZ4KX,Ninja AF101 Air Fryer 4 Qt,Small Kitchen Appliance,99.99,1,79.00,Walmart,https://www.walmart.com/ip/Ninja-AF101-Air-Fryer-4-Qt/684037519,684037519,2026-11-10
+RL-022,B0BQ8R3YKD,Lenovo IdeaPad Slim 3 14-Inch Laptop 8GB 256GB,Laptop,329.99,1,279.00,Target,https://www.target.com/p/lenovo-ideapad-slim-3-14-laptop-8gb-256gb/-/A-87412680,87412680,2026-11-05
+RL-023,B0BF9HZ4KX,Ninja AF101 Air Fryer 4 Qt,Small Kitchen Appliance,99.99,1,79.00,Target,https://www.target.com/p/ninja-af101-air-fryer-4-qt/-/A-88360194,88360194,2026-11-10
+RL-024,B0BQ8R3YKD,Lenovo IdeaPad Slim 3 14-Inch Laptop 8GB 256GB,Laptop,329.99,1,279.00,Walmart,https://www.walmart.com/ip/Lenovo-IdeaPad-Slim-3-14-Laptop-8GB-256GB/583471026,583471026,2026-11-05
+RL-025,B0D2VH6JXP,Apple iPad 10.9-Inch Wi-Fi 64GB Blue,Tablet,349.99,1,299.00,Walmart,https://www.walmart.com/ip/Apple-iPad-10-9-Wi-Fi-64GB-Blue/701839452,701839452,2026-11-06
+RL-026,B0D6QXJ2VP,Shark Navigator NV352 Lift-Away Upright Vacuum,Vacuum,189.99,1,159.00,Walmart,https://www.walmart.com/ip/Shark-Navigator-NV352-Lift-Away-Upright-Vacuum/726481905,726481905,2026-11-12
+RL-027,B0D2VH6JXP,Apple iPad 10.9-Inch Wi-Fi 64GB Blue,Tablet,349.99,1,299.00,Target,https://www.target.com/p/apple-ipad-10-9-wi-fi-64gb-blue/-/A-89623118,89623118,2026-11-06
+RL-028,B0C3KX9FTR,Beats Studio Buds + True Wireless Earbuds,Headphones,169.99,1,139.00,Walmart,https://www.walmart.com/ip/Beats-Studio-Buds-Plus-True-Wireless-Earbuds/648215073,648215073,2026-11-09
+RL-029,B0D6QXJ2VP,Shark Navigator NV352 Lift-Away Upright Vacuum,Vacuum,189.99,1,159.00,Target,https://www.target.com/p/shark-navigator-nv352-lift-away-upright-vacuum/-/A-89572340,89572340,2026-11-12
+RL-030,B0CKQ7M4ZT,Samsung Galaxy Tab A9+ 11-Inch 64GB,Tablet,219.99,1,179.00,Target,https://www.target.com/p/samsung-galaxy-tab-a9-plus-11-64gb/-/A-88274905,88274905,2026-11-07
+RL-031,B0C3KX9FTR,Beats Studio Buds + True Wireless Earbuds,Headphones,169.99,1,139.00,Target,https://www.target.com/p/beats-studio-buds-plus-true-wireless-earbuds/-/A-88593741,88593741,2026-11-09
+RL-032,B0CKQ7M4ZT,Samsung Galaxy Tab A9+ 11-Inch 64GB,Tablet,219.99,1,179.00,Walmart,https://www.walmart.com/ip/Samsung-Galaxy-Tab-A9-Plus-11-64GB/664920735,664920735,2026-11-16
+RL-033,B0D8NYT3QW,Nintendo Switch OLED Model Console White,Gaming Console,349.99,1,299.00,Walmart,https://www.walmart.com/ip/Nintendo-Switch-OLED-Model-Console-White/509462871,509462871,2026-11-11
+RL-034,B0D5PWX2HN,Sonos Era 100 Smart Speaker Black,Smart Speaker,249.00,1,209.00,Target,https://www.target.com/p/sonos-era-100-smart-speaker-black/-/A-87836520,87836520,2026-11-10
+RL-035,B0D8NYT3QW,Nintendo Switch OLED Model Console White,Gaming Console,349.99,1,299.00,Target,https://www.target.com/p/nintendo-switch-oled-model-console-white/-/A-86914327,86914327,2026-11-11
+RL-036,B0C9TRM6DY,Keurig K-Mini Single Serve K-Cup Pod Coffee Maker,Small Kitchen Appliance,79.99,1,59.99,Walmart,https://www.walmart.com/ip/Keurig-K-Mini-Single-Serve-K-Cup-Pod-Coffee-Maker/613529048,613529048,2026-11-13
+RL-037,B0D5PWX2HN,Sonos Era 100 Smart Speaker Black,Smart Speaker,249.00,1,209.00,Walmart,https://www.walmart.com/ip/Sonos-Era-100-Smart-Speaker-Black/630718459,630718459,2026-11-10
+RL-038,B0CWK7N5HT,Dyson V8 Origin Cordless Vacuum,Vacuum,299.99,1,249.00,Target,https://www.target.com/p/dyson-v8-origin-cordless-vacuum/-/A-88019674,88019674,2026-11-13
+RL-039,B0C9TRM6DY,Keurig K-Mini Single Serve K-Cup Pod Coffee Maker,Small Kitchen Appliance,79.99,1,59.99,Target,https://www.target.com/p/keurig-k-mini-single-serve-k-cup-pod-coffee-maker/-/A-87105962,87105962,2026-11-13
+RL-040,B0CWK7N5HT,Dyson V8 Origin Cordless Vacuum,Vacuum,299.99,1,249.00,Walmart,https://www.walmart.com/ip/Dyson-V8-Origin-Cordless-Vacuum/594730126,594730126,2026-11-13

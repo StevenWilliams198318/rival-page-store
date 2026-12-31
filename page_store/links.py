@@ -1,15 +1,17 @@
 """Read the rival links list. Every row comes back, including unusable ones."""
 import csv
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlparse
 
+ITEM_ID = re.compile(r"/ip/(?:[^/]+/)?(\d+)|/A-(\d+)")  # Walmart, Target
 RIVALS = {"walmart.com": "walmart", "target.com": "target"}
 
 
 @dataclass
 class Link:
-    row: int  # 1-based position in the links list; the key for this link in the store
+    link_id: str  # names this link in the store; it does NOT prove which product a page shows
     url: str
     rival: str  # "walmart", "target" or "" when the URL belongs to neither
 
@@ -20,6 +22,12 @@ def rival_of(url: str) -> str:
         if host == domain or host.endswith("." + domain):
             return name
     return ""
+
+
+def item_id(url: str) -> str:
+    """The retailer's own item number. The only safe way to tell if two URLs are one product."""
+    found = ITEM_ID.search(urlparse(url).path)
+    return (found.group(1) or found.group(2)) if found else ""
 
 
 def find_url_column(rows: list[dict], columns: list[str]) -> str:
@@ -38,8 +46,13 @@ def read_links(path: Path, url_column: str | None = None) -> list[Link]:
         url_column = find_url_column(rows, columns)
     elif url_column not in columns:
         raise ValueError(f"No column {url_column!r}. Columns are: {columns}")
+    if "link_id" not in columns:
+        raise ValueError(f"No link_id column. Columns are: {columns}")
     links = []
-    for number, row in enumerate(rows, start=1):
+    for row in rows:
         url = (row[url_column] or "").strip()
-        links.append(Link(number, url, rival_of(url)))
+        links.append(Link(row["link_id"].strip(), url, rival_of(url)))
+    ids = [link.link_id for link in links]
+    if "" in ids or len(set(ids)) != len(ids):
+        raise ValueError("Every row needs its own link_id")
     return links

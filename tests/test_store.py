@@ -11,7 +11,8 @@ from tenacity import wait_none
 
 from page_store import fetch_all
 from page_store.fetcher import default_retrying, fetch_page
-from page_store.links import read_links
+from page_store.import_copies import key, pair
+from page_store.links import Link, read_links
 from page_store.store import Snapshot
 
 URL = "https://www.walmart.com/ip/1"
@@ -31,8 +32,8 @@ class FakeClient:
         return outcome
 
 
-def page(text, status=200):
-    return NS(markdown=text, metadata=NS(status_code=status))
+def page(text, status=200, url=URL):
+    return NS(markdown=text, metadata=NS(status_code=status, url=url))
 
 
 def fetch(client, url=URL):
@@ -55,6 +56,8 @@ def test_rate_limit_that_never_clears_is_marked_failed():
     (page("gone", 404), "HTTP 404"),
     (page("  "), "empty"),
     (page("Robot or human? Press & Hold"), "robot check"),
+    (page("TV $5", url="https://www.walmart.com/ip/TV/99"), "different page"),
+    (page("TV $5", url="https://www.walmart.com/search?q=tv"), "different page"),
 ])
 def test_bad_pages_fail_without_retry(outcome, reason):
     result = fetch(FakeClient(outcome))
@@ -72,15 +75,15 @@ def test_bad_key_stops_the_run():
 
 def test_every_link_gets_a_row_and_copies_are_exact(tmp_path):
     source = tmp_path / "links.csv"
-    source.write_text(f"id,link\na,{URL}\nb,\nc,https://www.target.com/p/x/-/A-2\n")
+    source.write_text(f"link_id,link\nA1,{URL}\nA2,\nA3,https://www.target.com/p/x/-/A-2\n")
     links = read_links(source)
     text = "TV  $999\r\nOnly for members \n"
     snapshot = Snapshot.create(tmp_path / "snap", "Test")
     for link, client in zip(links, [FakeClient(page(text)), None, FakeClient(page("x", 404))]):
         snapshot.add(link, fetch(client, link.url))
     rows = list(csv.DictReader(open(tmp_path / "snap" / "index.csv")))
-    assert [(r["row"], r["rival"], r["status"]) for r in rows] == [
-        ("1", "walmart", "saved"), ("2", "", "failed"), ("3", "target", "failed")]
+    assert [(r["link_id"], r["rival"], r["status"]) for r in rows] == [
+        ("A1", "walmart", "saved"), ("A2", "", "failed"), ("A3", "target", "failed")]
     assert all(r["reason"] for r in rows if r["status"] == "failed")
     assert (tmp_path / "snap" / rows[0]["page_file"]).read_bytes() == text.encode()
 
@@ -101,8 +104,10 @@ def test_waits_are_2_4_8_16_and_only_for_rate_limits():
     assert (result.status, result.attempts, waits) == ("failed", 1, [])
 
 
-def run(monkeypatch, tmp_path, client, *args):
-    monkeypatch.setenv("FIRECRAWL_KEY", "fc-test")
+def run(monkeypatch, tmp_path, client, *args, key_name="FIRECRAWL_API_KEY"):
+    monkeypatch.setattr(fetch_all, "load_dotenv", lambda: None)
+    monkeypatch.delenv("FIRECRAWL_API_KEY", raising=False)
+    monkeypatch.setenv(key_name, "fc-test")
     monkeypatch.setattr(fetch_all, "Firecrawl", lambda **_: client)
     monkeypatch.setattr("sys.argv", ["fetch_all", *args, "--store", str(tmp_path / "store")])
     return fetch_all.main()
@@ -110,21 +115,21 @@ def run(monkeypatch, tmp_path, client, *args):
 
 def test_failed_pages_can_be_rerun_in_place(monkeypatch, tmp_path, capsys):
     source = tmp_path / "links.csv"
-    source.write_text(f"link\n{URL}\n{URL}2\n")
+    source.write_text(f"link_id,link\nA1,{URL}\nA2,{URL}2\n")
     assert run(monkeypatch, tmp_path, FakeClient(page("TV $1"), page("", 500)), str(source)) == 0
     assert "2 links given, 2 rows in the store: 1 saved, 1 failed" in capsys.readouterr().out
     folder = next((tmp_path / "store").iterdir())
-    run(monkeypatch, tmp_path, FakeClient(page("TV $2")), "--rerun-failed", str(folder))
+    run(monkeypatch, tmp_path, FakeClient(page("TV $2", url=URL + "2")), "--rerun-failed", str(folder))
     rows = Snapshot.open(folder).rows
-    assert [(r["row"], r["status"]) for r in rows] == [(1, "saved"), (2, "saved")]
+    assert [(r["link_id"], r["status"]) for r in rows] == [("A1", "saved"), ("A2", "saved")]
     assert (folder / rows[0]["page_file"]).read_text() == "TV $1"
 
 
 def test_stopped_run_still_records_every_link(monkeypatch, tmp_path):
     source = tmp_path / "links.csv"
-    source.write_text(f"link\n{URL}\n{URL}2\n")
+    source.write_text(f"link_id,link\nA1,{URL}\nA2,{URL}2\n")
     client = FakeClient(page("TV $1"), UnauthorizedError("bad key", 401))
-    assert run(monkeypatch, tmp_path, client, str(source)) == 1
+    assert run(monkeypatch, tmp_path, client, str(source), key_name="FIRECRAWL_KEY") == 1
     rows = Snapshot.open(next((tmp_path / "store").iterdir())).rows
     assert [r["status"] for r in rows] == ["saved", "failed"] and "stopped" in rows[1]["reason"]
 
@@ -132,6 +137,45 @@ def test_stopped_run_still_records_every_link(monkeypatch, tmp_path):
 def test_missing_key_is_refused(monkeypatch, tmp_path):
     monkeypatch.setattr(fetch_all, "load_dotenv", lambda: None)
     monkeypatch.delenv("FIRECRAWL_KEY", raising=False)
+    monkeypatch.delenv("FIRECRAWL_API_KEY", raising=False)
     monkeypatch.setattr("sys.argv", ["fetch_all", "links.csv"])
-    with pytest.raises(SystemExit, match="FIRECRAWL_KEY"):
+    with pytest.raises(SystemExit, match="FIRECRAWL_API_KEY"):
         fetch_all.main()
+
+
+def copy_of(link_id, url, text):
+    return {"link_id": link_id, "rival_url": url, "captured_at": "2026-11-16T05:00:00Z",
+            "page_markdown": text}
+
+
+def pair_one(link, *copies):
+    return pair(link, {key(c["rival_url"]): c for c in copies}, {c["link_id"]: c for c in copies})
+
+
+def test_copy_pairs_on_item_number_even_when_the_name_in_the_link_differs():
+    link = Link("A1", "https://www.walmart.com/ip/TV-2024/123?ref=x", "walmart")
+    result, when = pair_one(link, copy_of("A9", "https://www.walmart.com/ip/TV-QN65/123", "TV $1"))
+    assert (result.status, result.markdown, when) == ("saved", "TV $1", "2026-11-16T05:00:00Z")
+
+
+@pytest.mark.parametrize("copy_url", [
+    "https://www.walmart.com/ip/TV-2024/999",  # same id and name, other item
+    "https://www.target.com/p/tv/-/A-123",  # same item number, other retailer
+])
+def test_a_shared_link_id_never_pairs_a_different_product(copy_url):
+    link = Link("A1", "https://www.walmart.com/ip/TV-2024/123", "walmart")
+    result, _ = pair_one(link, copy_of("A1", copy_url, "# Other thing\n$1"))
+    assert (result.status, result.markdown) == ("failed", "") and "Other thing" in result.reason
+
+
+def test_supplied_error_page_is_failed():
+    link = Link("A1", "https://www.walmart.com/ip/TV/123", "walmart")
+    result, _ = pair_one(link, copy_of("A1", link.url, "# Something went wrong. Please try again."))
+    assert result.status == "failed" and result.markdown
+
+
+def test_duplicate_link_ids_are_refused(tmp_path):
+    source = tmp_path / "links.csv"
+    source.write_text(f"link_id,link\nA1,{URL}\nA1,{URL}2\n")
+    with pytest.raises(ValueError, match="own link_id"):
+        read_links(source)

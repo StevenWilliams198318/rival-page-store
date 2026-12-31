@@ -10,17 +10,19 @@ from firecrawl.v2.utils.error_handler import (
 )
 from tenacity import Retrying, retry_if_exception, stop_after_attempt, wait_exponential
 
+from .links import item_id
+
 # The wait choice: only rate limits are retried, waiting 2, 4, 8, then 16 seconds.
 MAX_TRIES = 5
 FIRST_WAIT_SECONDS = 2
 LONGEST_WAIT_SECONDS = 30
-BLOCK_PAGE = re.compile(
+ERROR_PAGE = re.compile(
     r"robot or human|press\s*(&|and)\s*hold|verify (that )?you are (a )?human|"
-    r"access denied|unusual traffic|captcha",
+    r"access denied|unusual traffic|captcha|something went wrong|trouble loading this page",
     re.I,
 )
-# Real product pages are far longer. Short pages carrying a block phrase are block pages.
-BLOCK_PAGE_MAX_CHARS = 3000
+# Real product pages are far longer. Short pages carrying one of these phrases are not the product.
+ERROR_PAGE_MAX_CHARS = 3000
 
 
 class PageStatusError(Exception):
@@ -79,7 +81,17 @@ def _scrape(client, url: str):
     markdown = doc.markdown or ""
     if status is not None and not (200 <= status < 300 or status == 304):
         raise PageStatusError(status, markdown)
-    return markdown, status
+    landed_on = (doc.metadata.url if doc.metadata else None) or ""
+    return markdown, status, landed_on
+
+
+def page_problem(markdown: str) -> str:
+    """Why this text is not a usable product page, or "" if nothing looks wrong."""
+    if not markdown.strip():
+        return "page loaded but was empty"
+    if len(markdown) < ERROR_PAGE_MAX_CHARS and ERROR_PAGE.search(markdown):
+        return "error page or robot check instead of the product page"
+    return ""
 
 
 def fetch_page(client, url: str, retrying: Retrying | None = None) -> Result:
@@ -94,7 +106,7 @@ def fetch_page(client, url: str, retrying: Retrying | None = None) -> Result:
         return _scrape(client, url)
 
     try:
-        markdown, status = retrying(attempt)
+        markdown, status, landed_on = retrying(attempt)
     except (UnauthorizedError, PaymentRequiredError):
         raise  # Bad key or no credits: every page would fail, so stop the run.
     except PageStatusError as error:
@@ -103,8 +115,9 @@ def fetch_page(client, url: str, retrying: Retrying | None = None) -> Result:
         reason = f"{type(error).__name__}: {error}"[:300]
         return Result("failed", reason, attempts=attempts)
 
-    if not markdown.strip():
-        return Result("failed", "page loaded but was empty", "", status, attempts)
-    if len(markdown) < BLOCK_PAGE_MAX_CHARS and BLOCK_PAGE.search(markdown):
-        return Result("failed", "robot check instead of the product page", markdown, status, attempts)
+    problem = page_problem(markdown)
+    if not problem and landed_on and item_id(landed_on) != item_id(url):
+        problem = f"landed on a different page: {landed_on}"
+    if problem:
+        return Result("failed", problem, markdown, status, attempts)
     return Result("saved", "", markdown, status, attempts)

@@ -1,0 +1,2 @@
+# Page copies are evidence: never let git change their line endings.
+store/*/pages/* -text

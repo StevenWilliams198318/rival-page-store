@@ -31,19 +31,19 @@ def main() -> int:
         parser.error("give either a links CSV or --rerun-failed FOLDER")
 
     load_dotenv()
-    key = os.environ.get("FIRECRAWL_KEY")
+    key = os.environ.get("FIRECRAWL_API_KEY") or os.environ.get("FIRECRAWL_KEY")
     if not key:  # without this check the SDK silently falls back to its limited keyless tier
-        sys.exit("FIRECRAWL_KEY is not set. Copy .env.example to .env and add your key.")
+        sys.exit("FIRECRAWL_API_KEY is not set. Copy .env.example to .env and add your key.")
     # The SDK has its own retries; switch them off so Tenacity is the only retry policy.
     client = Firecrawl(api_key=key, max_retries=1, timeout=90)
 
     if args.rerun_failed:
         snapshot = Snapshot.open(args.rerun_failed)
         links = snapshot.failed_links()
-        expected = {r["row"] for r in snapshot.rows}
+        expected = {r["link_id"] for r in snapshot.rows}
     else:
         links = read_links(args.links, args.url_column)[: args.limit]
-        expected = {link.row for link in links}
+        expected = {link.link_id for link in links}
         now = datetime.now(timezone.utc)
         snapshot = Snapshot.create(
             args.store / f"live-{now:%Y%m%dT%H%M%SZ}", f"Live fetch, {now:%Y-%m-%d %H:%M} UTC")
@@ -53,7 +53,7 @@ def main() -> int:
         if stopped:
             snapshot.add(link, Result("failed", stopped))
             continue
-        print(f"[{count}/{len(links)}] {link.url or '(no link)'}", flush=True)
+        print(f"[{count}/{len(links)}] {link.link_id} {link.url or '(no link)'}", flush=True)
         try:
             result = fetch_page(client, link.url)
         except (UnauthorizedError, PaymentRequiredError) as error:
@@ -68,10 +68,10 @@ def main() -> int:
     print(f"\n{len(expected)} links given, {len(snapshot.rows)} rows in the store: "
           f"{len(snapshot.rows) - len(failed)} saved, {len(failed)} failed")
     for r in failed:
-        print(f"  FAILED row {r['row']}: {r['url'] or '(no link)'} ({r['reason']})")
+        print(f"  FAILED {r['link_id']}: {r['url'] or '(no link)'} ({r['reason']})")
     if failed:
         print(f"Try those again: uv run python -m page_store.fetch_all --rerun-failed {snapshot.folder}")
-    missing = expected - {r["row"] for r in snapshot.rows}
+    missing = expected - {r["link_id"] for r in snapshot.rows}
     if missing:
         print(f"ERROR: rows missing from the store: {sorted(missing)}", file=sys.stderr)
     return 1 if missing or stopped else 0
