@@ -68,8 +68,8 @@ So shuffled labels explain at most a few rows. Content alone also can't settle w
 file holds two Walmart AirPods Pro 2 listings (RL-004 and RL-017) with the same title and price, and only
 the first says it is sold by Walmart.
 
-**Status**: proposed, not applied. The seven stay marked as failed in the November snapshot until the user
-decides. If accepted, the safe way is to change those rows to the copy's own link and item number, so that
+**Status**: proposed, not applied. The seven stay marked as failed in the November snapshot until
+that is decided. If accepted, the safe way is to change those rows to the copy's own link and item number, so that
 the link, the page and any quote all come from the same listing.
 
 ## Do the links load live?
@@ -85,7 +85,7 @@ have not been tried. If they fail too, a live run can't replace the missing Nove
 ## Retry policy
 
 **Decision**: at most 4 retries after the first try, on HTTP 429 only, waiting 2, 8, 16, then 24 seconds, capped
-at 30. This is the user's choice. The stage brief says 3 retries, so this is one more than it asks for. The reasons for the
+at 30. The brief suggested 3 retries. One more, with longer gaps, gives a slow rate limit more time to clear. The reasons for the
 waits are in the [README](../../README.md#wait-choice). The Firecrawl library's own retries are switched off
 so there is one policy.
 

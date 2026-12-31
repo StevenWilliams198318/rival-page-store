@@ -32,7 +32,7 @@
 - [x] T013 [US2] Test that a shared ID never pairs a different product in tests/test_store.py
 - [x] T014 [US2] Load the copies into store/capture-2026-11-16/
 - [x] T017 [US2] Compare every link with every copy by content, in research.md
-- [ ] T018 [US2] Apply the seven proposed content matches, if the user accepts them
+- [ ] T018 [US2] Apply the seven proposed content matches, if they are accepted
 
 ## Phase 5: User Story 3 - Retry only what failed (P3)
 
