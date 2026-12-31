@@ -72,6 +72,16 @@ the first says it is sold by Walmart.
 decides. If accepted, the safe way is to change those rows to the copy's own link and item number, so that
 the link, the page and any quote all come from the same listing.
 
+## Do the links load live?
+
+**First test, 31 December 2026**: RL-001 to RL-005 were fetched with a real key. All five came back as HTTP
+404 (page not found), from both Walmart and Target. That includes RL-001, RL-002 and RL-004, which have
+November copies. The key and the fetcher worked: each failure was recorded with its reason and not retried.
+
+**What this means**: the pages have probably been removed. A site can also answer 404 to an automated
+visitor, so the saved response text, or opening a link in a browser, is needed to be sure. The other 35 links
+have not been tried. If they fail too, a live run can't replace the missing November copies.
+
 ## Retry policy
 
 **Decision**: at most 5 tries on HTTP 429, waiting 2, 4, 8, then 16 seconds, capped at 30. These are the

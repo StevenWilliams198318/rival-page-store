@@ -20,7 +20,7 @@
 - [x] T006 [US1] Fetch all links with progress and a final check in page_store/fetch_all.py
 - [x] T007 [US1] Test retries, failures, early stops and row counts in tests/test_store.py
 - [x] T008 [P] [US1] Write the fetcher prompt in prompts/page_fetcher.md
-- [ ] T009 [US1] Run 5 links with a real key and compare the saved copies with the live pages
+- [x] T009 [US1] Run 5 links with a real key (all five returned HTTP 404, see research.md)
 - [ ] T010 [US1] Run all 40 links and push the new folder in store/
 
 ## Phase 4: User Story 2 - Use the supplied November copies (P2)
