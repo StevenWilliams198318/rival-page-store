@@ -31,6 +31,8 @@
 - [x] T012 [US2] Pair by retailer and item number in page_store/import_copies.py
 - [x] T013 [US2] Test that a shared ID never pairs a different product in tests/test_store.py
 - [x] T014 [US2] Load the copies into store/capture-2026-11-16/
+- [x] T017 [US2] Compare every link with every copy by content, in research.md
+- [ ] T018 [US2] Apply the seven proposed content matches, if the user accepts them
 
 ## Phase 5: User Story 3 - Retry only what failed (P3)
 

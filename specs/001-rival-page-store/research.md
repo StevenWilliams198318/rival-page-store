@@ -26,6 +26,52 @@ again. The files alone can't prove this.
 **Rejected**: matching on product name. For example, both files have a Keurig K-Mini at Walmart (RL-036),
 but the item numbers differ, so they could be different listings with different prices.
 
+## Can the copies be matched by what they show?
+
+**Partly.** On 31 December 2026 every link was compared with all 40 copies by retailer and product, ignoring
+the `link_id`. Seven more copies show the product a link asks for, at the same retailer. Each one is a
+**different listing**: its item number is not the one in our link.
+
+| Link | Product | Copy | Link's item | Copy's item | Price in copy | Check before using |
+|---|---|---|---|---|---|---|
+| RL-009 | PS5 Slim Digital, Walmart | RL-028 | 758301462 | 609253184 | $399.00 | |
+| RL-013 | MacBook Air M3 256GB Midnight, Walmart | RL-007 | 744019628 | 602417938 | $799.00 | Copy says 16GB RAM; our list gives none |
+| RL-015 | Sony WH-1000XM5 Black, Walmart | RL-021 | 719045382 | 283615497 | $279.99 | Copy doesn't name the seller |
+| RL-023 | Ninja AF101, Target | RL-033 | 88360194 | 54470436 | $69.99 | |
+| RL-029 | Shark NV352, Target | RL-037 | 89572340 | 15398203 | $169.99 | Also shows a $129.99 members-only price |
+| RL-030 | Galaxy Tab A9+ 11" 64GB, Target | RL-014 | 88274905 | 89201563 | $149.99 | Copy is Graphite; our list gives no colour |
+| RL-036 | Keurig K-Mini, Walmart | RL-036 | 613529048 | 347915620 | $49.00 | Copy is Black and doesn't name the seller |
+
+**Two are too uncertain to propose:**
+
+- RL-014 (MacBook Air, Target): copy RL-008 is Starlight, and our list says Midnight.
+- RL-040 (Dyson V8 Origin, Walmart): copy RL-038 says Dyson V8, not V8 Origin, and is out of stock.
+
+**Nine have a same-retailer lookalike that is a different product:**
+
+| Link | We want | Copy shows |
+|---|---|---|
+| RL-003 | LG C4 55" | RL-003: 65" |
+| RL-011 | PS5 Slim Digital | RL-029: PS5 Slim with disc drive |
+| RL-012 | Hisense U6 50" | RL-005: U8 55" |
+| RL-018 | HP 15.6" Intel Core i5 | RL-009: AMD Ryzen 5 |
+| RL-020 | Echo Dot 2-pack | RL-016: single |
+| RL-022 | Lenovo Slim 3 14", 8GB/256GB | RL-010: 15.6", 8GB/512GB |
+| RL-025 | iPad 10.9" 64GB, Walmart | RL-013: 11" 128GB |
+| RL-027 | iPad 10.9" 64GB, Target | RL-012: 11" 128GB |
+| RL-034 | Sonos Era 100, single | RL-025: set of 2 |
+
+**The other 18 links have no copy of the product at that retailer.** There is no Hisense TV at Target in the
+file; the only Hisense copy is at Walmart.
+
+So shuffled labels explain at most a few rows. Content alone also can't settle which listing a page is: the
+file holds two Walmart AirPods Pro 2 listings (RL-004 and RL-017) with the same title and price, and only
+the first says it is sold by Walmart.
+
+**Status**: proposed, not applied. The seven stay marked as failed in the November snapshot until the user
+decides. If accepted, the safe way is to change those rows to the copy's own link and item number, so that
+the link, the page and any quote all come from the same listing.
+
 ## Retry policy
 
 **Decision**: at most 5 tries on HTTP 429, waiting 2, 4, 8, then 16 seconds, capped at 30. These are the
