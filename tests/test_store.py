@@ -2,9 +2,14 @@ import csv
 from types import SimpleNamespace as NS
 
 import pytest
-from firecrawl.v2.utils.error_handler import RateLimitError, UnauthorizedError
+from firecrawl.v2.utils.error_handler import (
+    InternalServerError,
+    RateLimitError,
+    UnauthorizedError,
+)
 from tenacity import wait_none
 
+from page_store import fetch_all
 from page_store.fetcher import default_retrying, fetch_page
 from page_store.links import read_links
 from page_store.store import Snapshot
@@ -68,9 +73,9 @@ def test_bad_key_stops_the_run():
 def test_every_link_gets_a_row_and_copies_are_exact(tmp_path):
     source = tmp_path / "links.csv"
     source.write_text(f"id,link\na,{URL}\nb,\nc,https://www.target.com/p/x/-/A-2\n")
-    links = read_links(source, "link")
+    links = read_links(source)
     text = "TV  $999\r\nOnly for members \n"
-    snapshot = Snapshot(tmp_path / "snap", "Test")
+    snapshot = Snapshot.create(tmp_path / "snap", "Test")
     for link, client in zip(links, [FakeClient(page(text)), None, FakeClient(page("x", 404))]):
         snapshot.add(link, fetch(client, link.url))
     rows = list(csv.DictReader(open(tmp_path / "snap" / "index.csv")))
@@ -81,6 +86,52 @@ def test_every_link_gets_a_row_and_copies_are_exact(tmp_path):
 
 
 def test_a_snapshot_is_never_overwritten(tmp_path):
-    Snapshot(tmp_path / "snap", "Test")
+    Snapshot.create(tmp_path / "snap", "Test")
     with pytest.raises(FileExistsError):
-        Snapshot(tmp_path / "snap", "Test")
+        Snapshot.create(tmp_path / "snap", "Test")
+
+
+def test_waits_are_2_4_8_16_and_only_for_rate_limits():
+    waits = []
+    retrying = default_retrying().copy(sleep=waits.append)
+    fetch_page(FakeClient(RateLimitError("slow down", 429)), URL, retrying)
+    assert waits == [2, 4, 8, 16]
+    waits.clear()
+    result = fetch_page(FakeClient(InternalServerError("oops", 500)), URL, retrying)
+    assert (result.status, result.attempts, waits) == ("failed", 1, [])
+
+
+def run(monkeypatch, tmp_path, client, *args):
+    monkeypatch.setenv("FIRECRAWL_KEY", "fc-test")
+    monkeypatch.setattr(fetch_all, "Firecrawl", lambda **_: client)
+    monkeypatch.setattr("sys.argv", ["fetch_all", *args, "--store", str(tmp_path / "store")])
+    return fetch_all.main()
+
+
+def test_failed_pages_can_be_rerun_in_place(monkeypatch, tmp_path, capsys):
+    source = tmp_path / "links.csv"
+    source.write_text(f"link\n{URL}\n{URL}2\n")
+    assert run(monkeypatch, tmp_path, FakeClient(page("TV $1"), page("", 500)), str(source)) == 0
+    assert "2 links given, 2 rows in the store: 1 saved, 1 failed" in capsys.readouterr().out
+    folder = next((tmp_path / "store").iterdir())
+    run(monkeypatch, tmp_path, FakeClient(page("TV $2")), "--rerun-failed", str(folder))
+    rows = Snapshot.open(folder).rows
+    assert [(r["row"], r["status"]) for r in rows] == [(1, "saved"), (2, "saved")]
+    assert (folder / rows[0]["page_file"]).read_text() == "TV $1"
+
+
+def test_stopped_run_still_records_every_link(monkeypatch, tmp_path):
+    source = tmp_path / "links.csv"
+    source.write_text(f"link\n{URL}\n{URL}2\n")
+    client = FakeClient(page("TV $1"), UnauthorizedError("bad key", 401))
+    assert run(monkeypatch, tmp_path, client, str(source)) == 1
+    rows = Snapshot.open(next((tmp_path / "store").iterdir())).rows
+    assert [r["status"] for r in rows] == ["saved", "failed"] and "stopped" in rows[1]["reason"]
+
+
+def test_missing_key_is_refused(monkeypatch, tmp_path):
+    monkeypatch.setattr(fetch_all, "load_dotenv", lambda: None)
+    monkeypatch.delenv("FIRECRAWL_KEY", raising=False)
+    monkeypatch.setattr("sys.argv", ["fetch_all", "links.csv"])
+    with pytest.raises(SystemExit, match="FIRECRAWL_KEY"):
+        fetch_all.main()

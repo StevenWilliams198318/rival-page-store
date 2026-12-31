@@ -1,0 +1,15 @@
+[project]
+name = "rival-page-store"
+version = "0.1.0"
+description = "Saved copies of the Walmart and Target pages we watch"
+requires-python = ">=3.11"
+dependencies = ["firecrawl-py>=4.63,<5", "python-dotenv", "tenacity>=9"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

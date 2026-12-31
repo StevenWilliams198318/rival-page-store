@@ -21,12 +21,31 @@ def _cell(text: str) -> str:
 
 
 class Snapshot:
-    def __init__(self, folder: Path, title: str):
+    def __init__(self, folder: Path, title: str, rows: list[dict] | None = None):
         self.folder, self.title = folder, title
+        self.rows = rows or []
+
+    @classmethod
+    def create(cls, folder: Path, title: str) -> "Snapshot":
         (folder / "pages").mkdir(parents=True, exist_ok=False)
-        self.rows: list[dict] = []
+        return cls(folder, title)
+
+    @classmethod
+    def open(cls, folder: Path) -> "Snapshot":
+        title = (folder / "README.md").read_text(encoding="utf-8").splitlines()[0].lstrip("# ")
+        with open(folder / "index.csv", newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        return cls(folder, title, [{**r, "row": int(r["row"])} for r in rows])
+
+    def failed_links(self) -> list[Link]:
+        return [Link(r["row"], r["url"], r["rival"]) for r in self.rows if r["status"] == "failed"]
 
     def add(self, link: Link, result: Result) -> None:
+        """Record a link. Adding the same row again replaces it, which is how reruns work."""
+        for old in [r for r in self.rows if r["row"] == link.row]:
+            if old["page_file"]:
+                (self.folder / old["page_file"]).unlink(missing_ok=True)
+            self.rows.remove(old)
         page_file = digest = ""
         if result.markdown:
             page_file = f"pages/{link.row:02d}-{link.rival or 'unknown'}.md"
@@ -40,6 +59,7 @@ class Snapshot:
             "http_status": result.http_status if result.http_status is not None else "",
             "attempts": result.attempts, "sha256": digest,
         })
+        self.rows.sort(key=lambda r: r["row"])
         self._write()  # after every page, so an interrupted run keeps what it has
 
     def _write(self) -> None:

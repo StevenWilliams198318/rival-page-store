@@ -8,9 +8,12 @@ from firecrawl.v2.utils.error_handler import (
     PaymentRequiredError,
     UnauthorizedError,
 )
-from tenacity import Retrying, retry_if_exception, stop_after_attempt, wait_random_exponential
+from tenacity import Retrying, retry_if_exception, stop_after_attempt, wait_exponential
 
-RETRY_STATUSES = {408, 429, 500, 502, 503, 504}
+# The wait choice: only rate limits are retried, waiting 2, 4, 8, then 16 seconds.
+MAX_TRIES = 5
+FIRST_WAIT_SECONDS = 2
+LONGEST_WAIT_SECONDS = 30
 BLOCK_PAGE = re.compile(
     r"robot or human|press\s*(&|and)\s*hold|verify (that )?you are (a )?human|"
     r"access denied|unusual traffic|captcha",
@@ -38,17 +41,24 @@ class Result:
     attempts: int = 0
 
 
-def _retryable(error: BaseException) -> bool:
-    if isinstance(error, (requests.ConnectionError, requests.Timeout)):
-        return True
-    return getattr(error, "status_code", None) in RETRY_STATUSES
+def _is_rate_limit(error: BaseException) -> bool:
+    """True for a 429 from Firecrawl itself or from the rival's site."""
+    return getattr(error, "status_code", None) == 429
+
+
+def _print_wait(state) -> None:
+    wait = state.next_action.sleep
+    print(f"      rate limited on try {state.attempt_number}, waiting {wait:.0f}s", flush=True)
 
 
 def default_retrying() -> Retrying:
     return Retrying(
-        retry=retry_if_exception(_retryable),
-        wait=wait_random_exponential(multiplier=2, min=2, max=60),
-        stop=stop_after_attempt(5),
+        retry=retry_if_exception(_is_rate_limit),
+        wait=wait_exponential(
+            multiplier=FIRST_WAIT_SECONDS, min=FIRST_WAIT_SECONDS, max=LONGEST_WAIT_SECONDS
+        ),
+        stop=stop_after_attempt(MAX_TRIES),
+        before_sleep=_print_wait,
         reraise=True,
     )
 

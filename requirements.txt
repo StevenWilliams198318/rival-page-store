@@ -1,4 +1,0 @@
-firecrawl-py==4.63.0
-tenacity==9.2.1
-python-dotenv
-pytest
