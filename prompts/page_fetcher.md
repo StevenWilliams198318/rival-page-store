@@ -4,6 +4,8 @@ Paste this into Claude Code from the root of this repo.
 
 ---
 
+Show me your plan before you write any code.
+
 Build a page fetcher in Python that saves a copy of every rival page in our links list.
 Later stages decide whether to match a price using only these copies, so a missing row or a
 wrong page can cost us real money.
@@ -33,6 +35,8 @@ rival's site, an empty page, a robot check, and a page for a different item numb
 page or made-up content.
 
 **Do not** judge prices or call match or hold. That is a later stage.
+
+**Test** the retries, error pages and pairing with a fake Firecrawl client, so the tests use no credits.
 
 **Final check.** Print each page as it is fetched, and each wait. At the end, compare the number of
 links given with the number of rows in the store, list every failed link with its reason, and give

@@ -1,4 +1,6 @@
 import csv
+import json
+from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
@@ -15,6 +17,7 @@ from page_store.import_copies import key, pair
 from page_store.links import Link, read_links
 from page_store.store import Snapshot
 
+ROOT = Path(__file__).parent.parent
 URL = "https://www.walmart.com/ip/1"
 
 
@@ -179,3 +182,33 @@ def test_duplicate_link_ids_are_refused(tmp_path):
     source.write_text(f"link_id,link\nA1,{URL}\nA1,{URL}2\n")
     with pytest.raises(ValueError, match="own link_id"):
         read_links(source)
+
+
+def test_error_page_wrapped_in_site_menus_is_failed():
+    menus = "[Deals](https://www.target.com/deals)\n" * 200
+    result = fetch(FakeClient(page(menus + "# Something went wrong. Please try again.\n" + menus)))
+    assert result.status == "failed" and "error page" in result.reason
+
+
+def test_item_number_is_stored_and_filled_in_for_older_folders(tmp_path):
+    snapshot = Snapshot.create(tmp_path / "snap", "Test")
+    snapshot.add(Link("A1", URL, "walmart"), fetch(FakeClient(page("TV $1"))))
+    index = tmp_path / "snap" / "index.csv"
+    with open(index) as f:
+        rows = list(csv.DictReader(f))
+    assert rows[0]["item_number"] == "1"
+    with open(index, "w", newline="") as f:
+        writer = csv.DictWriter(f, [c for c in rows[0] if c != "item_number"], extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    assert Snapshot.open(tmp_path / "snap").rows[0]["item_number"] == "1"
+
+
+def test_supplied_copies_are_stored_byte_for_byte():
+    copies = json.loads((ROOT / "data/saved_copies_2026-11-16.json").read_text(encoding="utf-8"))
+    by_key = {key(c["rival_url"]): c["page_markdown"] for c in copies}
+    folder = ROOT / "store/capture-2026-11-16"
+    saved = [r for r in Snapshot.open(folder).rows if r["status"] == "saved"]
+    assert len(saved) == 4
+    for r in saved:
+        assert (folder / r["page_file"]).read_bytes() == by_key[key(r["url"])].encode("utf-8")

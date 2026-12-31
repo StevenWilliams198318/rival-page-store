@@ -89,7 +89,10 @@ def page_problem(markdown: str) -> str:
     """Why this text is not a usable product page, or "" if nothing looks wrong."""
     if not markdown.strip():
         return "page loaded but was empty"
-    if len(markdown) < ERROR_PAGE_MAX_CHARS and ERROR_PAGE.search(markdown):
+    # A long page can still be an error page wrapped in the site's menus, so always check headings.
+    headings = "\n".join(line for line in markdown.splitlines() if line.lstrip().startswith("#"))
+    text = markdown if len(markdown) < ERROR_PAGE_MAX_CHARS else headings
+    if ERROR_PAGE.search(text):
         return "error page or robot check instead of the product page"
     return ""
 

@@ -8,10 +8,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .fetcher import Result
-from .links import Link
+from .links import Link, item_id
 
 FIELDS = [
-    "link_id", "rival", "url", "status", "reason", "page_file",
+    "link_id", "rival", "item_number", "url", "status", "reason", "page_file",
     "saved_at", "http_status", "attempts", "sha256",
 ]
 
@@ -34,7 +34,10 @@ class Snapshot:
     def open(cls, folder: Path) -> "Snapshot":
         title = (folder / "README.md").read_text(encoding="utf-8").splitlines()[0].lstrip("# ")
         with open(folder / "index.csv", newline="", encoding="utf-8") as f:
-            return cls(folder, title, list(csv.DictReader(f)))
+            rows = list(csv.DictReader(f))
+        for row in rows:  # folders written before this column existed
+            row.setdefault("item_number", item_id(row["url"]))
+        return cls(folder, title, rows)
 
     def failed_links(self) -> list[Link]:
         return [Link(r["link_id"], r["url"], r["rival"]) for r in self.rows if r["status"] == "failed"]
@@ -52,7 +55,8 @@ class Snapshot:
             (self.folder / page_file).write_bytes(data)
             digest = hashlib.sha256(data).hexdigest()
         self.rows.append({
-            "link_id": link.link_id, "rival": link.rival, "url": link.url,
+            "link_id": link.link_id, "rival": link.rival,
+            "item_number": item_id(link.url), "url": link.url,
             "status": result.status, "reason": result.reason, "page_file": page_file,
             "saved_at": saved_at or datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "http_status": result.http_status if result.http_status is not None else "",
@@ -70,12 +74,12 @@ class Snapshot:
         lines = [
             f"# {self.title}", "",
             f"{len(self.rows)} links: {saved} saved, {len(self.rows) - saved} failed.", "",
-            "| Link ID | Rival | Link | Status | Saved copy | Reason |",
-            "|---|---|---|---|---|---|",
+            "| Link ID | Rival | Item number | Link | Status | Saved copy | Reason |",
+            "|---|---|---|---|---|---|---|",
         ]
         for r in self.rows:
             link = f"<{_cell(r['url'])}>" if r["url"] else "none"
             copy = f"[open]({r['page_file']})" if r["page_file"] else "none"
             status = "saved" if r["status"] == "saved" else "**FAILED**"
-            lines.append(f"| {r['link_id']} | {r['rival']} | {link} | {status} | {copy} | {_cell(r['reason'])} |")
+            lines.append(f"| {r['link_id']} | {r['rival']} | {r['item_number']} | {link} | {status} | {copy} | {_cell(r['reason'])} |")
         (self.folder / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
