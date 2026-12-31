@@ -25,7 +25,7 @@ An analyst runs one command on the links list and gets a dated copy of every pag
 **Acceptance Scenarios**:
 
 1. **Given** 40 links, **When** the run ends, **Then** the store has 40 rows, each saved or failed.
-2. **Given** a site says "too many requests", **When** it clears within 3 retries, **Then** the page is saved.
+2. **Given** a site says "too many requests", **When** it clears within 4 retries, **Then** the page is saved.
 3. **Given** a page won't load, **When** the run ends, **Then** its row is marked failed with the reason.
 
 ---
@@ -73,8 +73,8 @@ An analyst reruns the failed links of an earlier run without fetching the good o
 - **FR-001**: The store MUST hold exactly one row for every link given.
 - **FR-002**: Each saved row MUST point to a copy of the page, stored exactly as received.
 - **FR-003**: Each failed row MUST carry a reason.
-- **FR-004**: The fetcher MUST retry rate limits only, at most 3 times after the first try, starting at a wait of about
-  2 seconds, waiting longer each time, and never more than 30 seconds.
+- **FR-004**: The fetcher MUST retry rate limits only, at most 4 times after the first try, waiting 2, 8, 16,
+  then 24 seconds. No wait may be longer than 30 seconds.
 - **FR-005**: Every live run MUST request a fresh page, not a cached one.
 - **FR-006**: Every run MUST print its progress and waits, then compare links given with rows written and
   list the failures.

@@ -19,7 +19,7 @@ member-only and stock wording may sit outside it. Read the key from `FIRECRAWL_A
 print it, write it to a file or commit it.
 
 **Retry.** Wrap every scrape in a Tenacity retry that only acts on rate limits (429). Retry at
-most 3 times after the first try, waiting about 2, 4, then 8 seconds, and never more than 30. Any other
+most 4 times after the first try, waiting 2, 8, 16, then 24 seconds, and never more than 30. Any other
 error is recorded as a failure straight away. If the key is rejected or the credits run out, stop
 fetching, but still record every remaining link as failed.
 

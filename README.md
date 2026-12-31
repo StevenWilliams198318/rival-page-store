@@ -44,15 +44,15 @@ Run the tests with `uv run pytest`. To rebuild the November folder, delete it an
 
 ## Wait choice
 
-Only rate limits (429) are retried: at most 3 retries after the first try, waiting 2, 4, then 8 seconds,
-with a cap of 30 seconds.
+Only rate limits (429) are retried: at most 4 retries after the first try, waiting 2, 8, 16, then 24
+seconds, with a cap of 30 seconds. A link that is refused every time takes about 50 seconds of waiting.
 
 - **Why wait:** a rate limit means we asked too often, so asking again at once would fail again. A pause
   gives the limit time to clear.
 - **Why grow the gap:** a short wait is enough for a brief limit. If we are still refused, a longer gap
   gives the limit more time and sends fewer requests.
-- **Why cap it:** one blocked link can't hold up the other 39. With 3 retries the waits never reach the cap,
-  but it still applies if the number of retries is raised.
+- **Why cap it:** one blocked link can't hold up the other 39. These waits stay under the
+  cap, and it still applies if they are changed.
 
 A link that is still refused is marked as failed and can be rerun later. Any other error is marked as failed
 at once, because waiting won't bring back a missing page. The settings are at the top of

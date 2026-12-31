@@ -8,16 +8,16 @@ from firecrawl.v2.utils.error_handler import (
     PaymentRequiredError,
     UnauthorizedError,
 )
-from tenacity import Retrying, retry_if_exception, stop_after_attempt, wait_exponential
+from tenacity import Retrying, retry_if_exception, stop_after_attempt, wait_chain, wait_fixed
 
 from .links import item_id
 
-# The wait choice: only rate limits are retried, waiting 2, 4, then 8 seconds.
+# The wait choice: only rate limits are retried, once after each of these waits.
 # Waiting gives the limit time to clear, longer gaps ask less of a site that is still refusing us,
-# and the cap keeps one link from holding up the run.
-MAX_RETRIES = 3  # after the first try, so 4 tries in total
-FIRST_WAIT_SECONDS = 2
+# and staying under 30 seconds keeps one link from holding up the run.
+RETRY_WAITS_SECONDS = (2, 8, 16, 24)
 LONGEST_WAIT_SECONDS = 30
+
 ERROR_PAGE = re.compile(
     r"robot or human|press\s*(&|and)\s*hold|verify (that )?you are (a )?human|"
     r"access denied|unusual traffic|captcha|something went wrong|trouble loading this page",
@@ -58,10 +58,8 @@ def _print_wait(state) -> None:
 def default_retrying() -> Retrying:
     return Retrying(
         retry=retry_if_exception(_is_rate_limit),
-        wait=wait_exponential(
-            multiplier=FIRST_WAIT_SECONDS, min=FIRST_WAIT_SECONDS, max=LONGEST_WAIT_SECONDS
-        ),
-        stop=stop_after_attempt(1 + MAX_RETRIES),
+        wait=wait_chain(*(wait_fixed(min(w, LONGEST_WAIT_SECONDS)) for w in RETRY_WAITS_SECONDS)),
+        stop=stop_after_attempt(1 + len(RETRY_WAITS_SECONDS)),
         before_sleep=_print_wait,
         reraise=True,
     )
