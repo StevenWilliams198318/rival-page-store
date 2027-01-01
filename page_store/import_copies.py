@@ -9,7 +9,7 @@ import json
 import sys
 from pathlib import Path
 
-from .fetcher import Result, page_problem
+from .fetcher import Result, page_problem, product_problem
 from .links import item_id, read_links, rival_of
 from .store import Snapshot
 
@@ -25,8 +25,9 @@ def title(copy: dict) -> str:
 def pair(link, copies_by_key: dict, copies_by_id: dict) -> tuple[Result, str]:
     copy = copies_by_key.get(key(link.url)) if item_id(link.url) else None
     if copy:
-        problem = page_problem(copy["page_markdown"])
-        return Result("failed" if problem else "saved", problem, copy["page_markdown"]), copy["captured_at"]
+        text = copy["page_markdown"]
+        problem = page_problem(text) or product_problem(link.product, text)
+        return Result("failed" if problem else "saved", problem, text), copy["captured_at"]
     reason = "no saved copy of this item"
     other = copies_by_id.get(link.link_id)
     if other:

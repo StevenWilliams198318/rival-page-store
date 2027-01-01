@@ -55,6 +55,10 @@ def main() -> int:
         snapshot = Snapshot.create(
             args.store / f"live-{now:%Y%m%dT%H%M%SZ}", f"Live fetch, {now:%Y-%m-%d %H:%M} UTC")
 
+    unchecked = sum(not link.product for link in links)
+    if unchecked:
+        print(f"NOTE: {unchecked} links have no product name, so their pages can't be checked against it")
+
     stopped = ""
     for count, link in enumerate(links, start=1):
         if stopped:
@@ -62,7 +66,7 @@ def main() -> int:
             continue
         print(f"[{count}/{len(links)}] {link.link_id} {link.url or '(no link)'}", flush=True)
         try:
-            result = fetch_page(client, link.url)
+            result = fetch_page(client, link.url, product=link.product)
         except (UnauthorizedError, PaymentRequiredError) as error:
             # Every later page would fail the same way. Record them all instead of losing them.
             stopped = f"run stopped: {type(error).__name__}"

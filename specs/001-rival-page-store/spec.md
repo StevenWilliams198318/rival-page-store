@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Implemented, except the first full live run (see tasks.md)
+**Status**: Implemented
 
 **Input**: User description: "One place that holds every Walmart and Target page we're watching. A page
 fetcher grabs all 40 rival links. Each link sits right next to a saved copy of that page. If a page won't
@@ -62,6 +62,7 @@ An analyst reruns the failed links of an earlier run without fetching the good o
 
 - The page loads but is empty, an error page or a robot check: failed.
 - The link leads to a different item: failed, and the reason says where it landed.
+- The address is right but the page sells an unrelated product: failed, and the reason names it.
 - The key is rejected or credits run out: fetching stops, and every remaining link is recorded as failed.
 - The links list has a blank link: the row is kept and marked failed.
 - Two rows share a link ID: the list is refused before anything is fetched.
@@ -80,6 +81,7 @@ An analyst reruns the failed links of an earlier run without fetching the good o
   list the failures.
 - **FR-007**: Users MUST be able to rerun only the failed links of an earlier run.
 - **FR-008**: A copy MUST be paired with a link only when the retailer and item number both agree.
+- **FR-011**: A page whose title is clearly for an unrelated product MUST be marked failed.
 - **FR-009**: A new run MUST NOT overwrite an earlier one, and November copies MUST stay separate from live
   pages.
 - **FR-010**: The key MUST be read from the environment and never stored in the repo.

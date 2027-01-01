@@ -21,7 +21,8 @@
 - [x] T007 [US1] Test retries, failures, early stops and row counts in tests/test_store.py
 - [x] T008 [P] [US1] Write the fetcher prompt in prompts/page_fetcher.md
 - [x] T009 [US1] Run 5 links with a real key (all five returned HTTP 404, see research.md)
-- [ ] T010 [US1] Run all 40 links and push the new folder in store/
+- [x] T010 [US1] Run all 40 links and push the new folder in store/ (no usable pages, see research.md)
+- [x] T019 [US1] Reject pages for an unrelated product in page_store/fetcher.py (data-model.md `product`)
 
 ## Phase 4: User Story 2 - Use the supplied November copies (P2)
 

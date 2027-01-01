@@ -5,11 +5,15 @@ copy of its page. A page that won't load keeps its row and is marked **FAILED** 
 
 ## The 40 links
 
-**[See all 40 links and their copies from 16 November 2026](store/capture-2026-11-16/README.md)**
+Every link has a row in both tables, with its saved copy or the reason it failed.
 
-4 links have a saved copy. The other 36 are marked **FAILED**, because the copies we were given for them show
-different products. [Why the links and copies won't pair](specs/001-rival-page-store/research.md). No live
-run has been added yet.
+| Table | Usable pages | What happened to the rest |
+|---|---|---|
+| **[Copies from 16 November 2026](store/capture-2026-11-16/README.md)** | 4 | 36 copies are for a different item than our link |
+| **[Live run, 1 January 2027](store/live-20270101T105426Z/README.md)** | 0 | 35 not found (404), 2 error pages, 2 connection failures, 1 wrong product |
+
+The failed pages are kept too, so each reason can be checked.
+[What we found, and why the links and copies won't pair](specs/001-rival-page-store/research.md).
 
 ## What is here
 

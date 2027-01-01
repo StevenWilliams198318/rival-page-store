@@ -13,7 +13,7 @@ from firecrawl.v2.utils.error_handler import (
 from tenacity import wait_none
 
 from page_store import fetch_all
-from page_store.fetcher import default_retrying, fetch_page
+from page_store.fetcher import default_retrying, fetch_page, product_problem
 from page_store.import_copies import key, pair
 from page_store.links import Link, read_links
 from page_store.store import Snapshot
@@ -236,3 +236,30 @@ def test_connection_errors_can_be_rerun_without_the_404s(monkeypatch, tmp_path, 
 def test_connection_errors_are_not_retried_automatically():
     result = fetch(FakeClient(requests.ConnectTimeout("timed out")))
     assert (result.status, result.attempts) == ("failed", 1)
+
+
+MUSIC_BOX = "menus\n# Classic Royal Blue Arabesque Wood Inlay Music Box - Twinkle Twinkle Little Star\n$70.99"
+
+
+def test_an_unrelated_product_is_failed_even_when_the_item_number_agrees(monkeypatch, tmp_path):
+    """Seen live: Walmart item 684037519 is listed as a Ninja air fryer but sells a music box."""
+    source = tmp_path / "links.csv"
+    source.write_text(f"link_id,amazon_product_title,link\nA1,Ninja AF101 Air Fryer 4 Qt,{URL}\n")
+    run(monkeypatch, tmp_path, FakeClient(page(MUSIC_BOX)), str(source))
+    folder = next((tmp_path / "store").iterdir())
+    run(monkeypatch, tmp_path, FakeClient(page(MUSIC_BOX)), "--rerun-failed", str(folder))
+    row = Snapshot.open(folder).rows[0]  # the rerun must make the same check
+    assert row["status"] == "failed" and "Music Box" in row["reason"] and row["page_file"]
+
+
+@pytest.mark.parametrize("product, title", [
+    ("Ninja AF101 Air Fryer 4 Qt", "Ninja Air Fryer 4qt - AF101"),
+    ("PlayStation 5 Console Slim Digital Edition", "Sony PlayStation 5 Digital Edition Console (Slim)"),
+    ("Apple AirPods Pro 2 with USB-C", "Apple AirPods Pro (2nd Generation) with USB-C"),
+])
+def test_the_right_product_passes_when_the_rival_words_it_differently(product, title):
+    assert product_problem(product, f"# {title}\n$1") == ""
+
+
+def test_a_page_without_a_product_name_is_failed():
+    assert "product name" in product_problem("Ninja AF101", "$5 only")

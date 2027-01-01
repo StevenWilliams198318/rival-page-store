@@ -8,6 +8,7 @@ per link. Later stages read this file.
 | `link_id` | ID from the links list | Unique, never blank |
 | `rival` | `walmart` or `target` | Blank if the link is to neither |
 | `item_number` | The retailer's own item number, from the link | Blank if the link has none |
+| `product` | The Amazon product we expect the page to sell | Blank if the list has none, and then the page can't be checked |
 | `url` | The rival link | Blank only if the list had none |
 | `status` | `saved` or `failed` | Only `saved` rows may be used; `failed` is a hold |
 | `reason` | Why it failed | Required when `failed` |

@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ITEM_ID = re.compile(r"/ip/(?:[^/]+/)?(\d+)|/A-(\d+)")  # Walmart, Target
+PRODUCT_COLUMN = "amazon_product_title"
 RIVALS = {"walmart.com": "walmart", "target.com": "target"}
 
 
@@ -14,6 +15,7 @@ class Link:
     link_id: str  # names this link in the store; it does NOT prove which product a page shows
     url: str
     rival: str  # "walmart", "target" or "" when the URL belongs to neither
+    product: str = ""  # what we expect the page to sell; "" means it can\'t be checked
 
 
 def rival_of(url: str) -> str:
@@ -51,7 +53,8 @@ def read_links(path: Path, url_column: str | None = None) -> list[Link]:
     links = []
     for row in rows:
         url = (row[url_column] or "").strip()
-        links.append(Link(row["link_id"].strip(), url, rival_of(url)))
+        product = (row.get(PRODUCT_COLUMN) or "").strip()
+        links.append(Link(row["link_id"].strip(), url, rival_of(url), product))
     ids = [link.link_id for link in links]
     if "" in ids or len(set(ids)) != len(ids):
         raise ValueError("Every row needs its own link_id")

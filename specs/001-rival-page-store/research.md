@@ -74,13 +74,29 @@ the link, the page and any quote all come from the same listing.
 
 ## Do the links load live?
 
-**First test, 31 December 2026**: RL-001 to RL-005 were fetched with a real key. All five came back as HTTP
-404 (page not found), from both Walmart and Target. That includes RL-001, RL-002 and RL-004, which have
-November copies. The key and the fetcher worked: each failure was recorded with its reason and not retried.
+**No usable page came back.** All 40 links were run on 1 January 2027, and links that couldn't connect to
+Firecrawl were run again. The saved responses show:
 
-**What this means**: the pages have probably been removed. A site can also answer 404 to an automated
-visitor, so the saved response text, or opening a link in a browser, is needed to be sure. The other 35 links
-have not been tried. If they fail too, a live run can't replace the missing November copies.
+| Result | Links | What the page says |
+|---|---|---|
+| Walmart, HTTP 404 | 18 | "We couldn't find this page" |
+| Target, HTTP 404 | 10 | "Item not available" |
+| Target, HTTP 404 | 7 | "Something went wrong" |
+| Target, HTTP 200 | 2 (RL-008, RL-023) | "Something went wrong" |
+| Could not connect to Firecrawl | 2 (RL-019, RL-025) | Nothing, so these are still unknown |
+| Wrong product | 1 (RL-021) | A music box, out of stock |
+
+For 28 links the retailer says plainly that the page or item isn't there. The 9 Target pages that say
+"Something went wrong" are less certain, because that could be a temporary error or a block.
+
+**RL-021 was nearly a wrong match.** The links list says Walmart item 684037519 is a Ninja air fryer. Walmart
+uses that number for a music box. The run first marked the page as saved, because the address and item number
+were right. The page also shows prices for other products. The row is now marked failed and the page text is
+unchanged.
+
+**Decision**: the fetcher now also compares the page's title with the product we expect. The title must have
+our brand and at least half of our words. This catches unrelated products, but not a different size, pack or
+model. The match or hold stage has to check those.
 
 ## Retry policy
 

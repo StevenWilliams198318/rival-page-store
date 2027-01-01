@@ -31,7 +31,8 @@ each run. Only a rerun of failed links may change an existing folder, and only i
 
 **Failures.** Every link gets a row, whatever happens. If a page won't load, mark it `failed` with
 the reason. These also count as failed, even though something loaded: an error status from the
-rival's site, an empty page, a robot check, and a page for a different item number. Never fill a gap with an older copy, another
+rival's site, an empty page, a robot check, a page for a different item number,
+and a page whose title is for an unrelated product. Never fill a gap with an older copy, another
 page or made-up content.
 
 **Do not** judge prices or call match or hold. That is a later stage.

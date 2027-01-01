@@ -35,7 +35,7 @@ pairing them by retailer and item number. See [research.md](./research.md) for w
 | I. Never a wrong match | Failed rows are holds; error pages and wrong items are never "saved" |
 | II. No link goes missing | One row per link, even when a run stops early; final count check |
 | III. Saved pages are evidence | Copies are written unchanged with a SHA-256; each run has a new folder |
-| IV. Item numbers prove identity | `import_copies.py` pairs, and `fetcher.py` checks where a link landed |
+| IV. Prove which product a page shows | `import_copies.py` pairs, and `fetcher.py` checks where a link landed and what the page sells |
 | V. Keys stay out of the repo | `.env` is git-ignored; `.env.example` holds names only |
 
 ## Project Structure

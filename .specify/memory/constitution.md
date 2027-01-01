@@ -14,9 +14,10 @@ marked as failed and MUST carry a reason. Every run MUST end by comparing links 
 Page text MUST be stored exactly as received, because quotes are checked against it word for word. A new
 run MUST NOT change an earlier capture, and copies from different dates MUST be kept apart.
 
-### IV. Item Numbers Prove Identity
+### IV. Prove Which Product a Page Shows
 A link and a page MUST be paired only when both the retailer and the retailer's item number agree. A shared
-`link_id`, product name or similar URL MUST NOT be treated as proof.
+`link_id`, product name or similar URL MUST NOT be treated as proof. The page's own title MUST also fit the
+product we expect, because an item number in our list can belong to something else.
 
 ### V. Keys Stay Out of the Repo
 Keys MUST be read from the environment. They MUST NOT be committed, printed or written to a file by the code.
@@ -37,4 +38,4 @@ This constitution overrides other practices in this repo. An amendment MUST be m
 version: major for removing or redefining a principle, minor for adding one, patch for wording. Every plan
 MUST include a check against these principles.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-31 | **Last Amended**: 2026-12-31
+**Version**: 1.1.0 | **Ratified**: 2026-12-31 | **Last Amended**: 2027-01-01

@@ -102,7 +102,30 @@ def page_problem(markdown: str) -> str:
     return ""
 
 
-def fetch_page(client, url: str, retrying: Retrying | None = None) -> Result:
+def _words(text: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def product_problem(product: str, markdown: str) -> str:
+    """Why this page is clearly not for the product we expect, or "" if it may be.
+
+    An item number can belong to something else entirely, so the page's own title has to carry our
+    brand (the first word) and at least half of our words. This catches unrelated products only. It
+    does not catch a different size, pack or model: the match or hold stage must check those.
+    """
+    if not product:
+        return ""
+    title = next((line.lstrip("# ").strip() for line in markdown.splitlines() if re.match(r"#\s", line)), "")
+    if not title:
+        return "could not find a product name on the page"
+    wanted, shown = _words(product), _words(title)
+    brand = re.findall(r"[a-z0-9]+", product.lower())[0]
+    if brand in shown and 2 * len(wanted & shown) >= len(wanted):
+        return ""
+    return f"page shows a different product: \"{title}\""
+
+
+def fetch_page(client, url: str, retrying: Retrying | None = None, product: str = "") -> Result:
     if not url:
         return Result("failed", "no link in the list for this row")
     retrying = retrying or default_retrying()
@@ -128,6 +151,7 @@ def fetch_page(client, url: str, retrying: Retrying | None = None) -> Result:
     problem = page_problem(markdown)
     if not problem and landed_on and item_id(landed_on) != item_id(url):
         problem = f"landed on a different page: {landed_on}"
+    problem = problem or product_problem(product, markdown)
     if problem:
         return Result("failed", problem, markdown, status, attempts)
     return Result("saved", "", markdown, status, attempts)
