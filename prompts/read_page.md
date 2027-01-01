@@ -1,6 +1,7 @@
 # Instructions for the model that reads the pages
 
-The extractor sends the text below the line to the OpenRouter model, followed by up to 5 saved pages.
+The extractor sends the text below the line to whichever model is in use, followed by up to 5 saved pages. Every
+model gets the same instructions.
 
 ---
 

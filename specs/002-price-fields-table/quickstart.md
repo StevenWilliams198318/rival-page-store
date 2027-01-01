@@ -2,20 +2,22 @@
 
 The commands below are the plan. They will work once the extractor is built.
 
-## Save the key
+## Save the keys
 
-1. Create a key at [openrouter.ai/keys](https://openrouter.ai/keys). No credits are needed.
-2. Open `.env` in the project folder and add this line, with your key after the `=`:
-   `OPENROUTER_API_KEY=`
+1. Create a key at [openrouter.ai/keys](https://openrouter.ai/keys). No credits are needed. Keys for the backup
+   services are optional.
+2. Open `.env` in the project folder and add a line for each key you have, using the names in
+   [`.env.example`](../../.env.example). Each name must be different, or only the last one counts.
 3. Check that Git ignores the file: `git check-ignore .env` should print `.env`.
 
-Never paste the key into a chat, a prompt or any other file. If it leaks, delete it on that page and make another.
+Never paste a key into a chat, a prompt or any other file. If one leaks, delete it where you made it and make another.
 
 ## Run
 
 | Step | Command | Expect |
 |---|---|---|
 | Test 3 trap pages | `uv run python -m price_table.extract --files target-15398203.md walmart-917346082.md target-89496245.md` | 3 rows |
+| Test a backup | Add `--provider groq` (or `nvidia`, `zai`) to the command above | The same 3 answers |
 | Run all 40 | `uv run python -m price_table.extract` | 40 rows, 2 of them failed |
 | Retry flagged or failed rows | `uv run python -m price_table.extract --flagged-only` | Only those rows change |
 

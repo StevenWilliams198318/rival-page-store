@@ -16,12 +16,15 @@ same rows on GitHub.
 | `members_only_quote` | For `yes`, the members-only price line. For `no`, the everyday price line |
 | `status` | `ok`, `check` (look at it) or `failed` (no facts) |
 | `flags` | Why it is `check` or `failed` |
+| `provider`, `model` | Which service and model read the page. Blank if no model did |
 | `product` | The page's own title |
 | `rival`, `item_number`, `url` | From the page's own link |
 | `copy_label` | The `RL-` label on the copy. Never join on it |
 | `captured_at` | When the page was saved |
 
 ## Checks made by code
+
+The same checks run on every model's answers.
 
 | Check | If it fails |
 |---|---|

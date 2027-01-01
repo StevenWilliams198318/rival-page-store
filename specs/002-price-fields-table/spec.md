@@ -66,6 +66,25 @@ An analyst tries 3 pages first, then runs all 40, and is told which rows to look
 2. **Given** a full run, **When** it ends, **Then** it lists every flagged row with its reason, and 5 random
    rows to check by hand.
 
+---
+
+### User Story 4 - Keep going when a free limit runs out (Priority: P2)
+
+An analyst's run carries on with the next service when one stops, without losing pages already read.
+
+**Why this priority**: The morning price update can't wait for a limit to reset, but a full run normally fits in
+one service's free limit.
+
+**Independent Test**: Make the first service refuse partway through a run. All 40 rows are still written, and each
+says which service and model read it.
+
+**Acceptance Scenarios**:
+
+1. **Given** a service's daily limit runs out after 2 batches, **When** the run continues, **Then** the first 10
+   pages keep their rows and the next service reads the rest.
+2. **Given** a service has no key, **When** its turn comes, **Then** it is skipped and the run says so.
+3. **Given** a quote fails a check, **When** the row is written, **Then** it is flagged, and no other service is asked.
+
 ### Edge Cases
 
 - The page doesn't state a fact: the fact is blank and the row is flagged. It is never guessed.
@@ -73,7 +92,7 @@ An analyst tries 3 pages first, then runs all 40, and is told which rows to look
 - The model skips a page or returns one we didn't send: the missing page is flagged and the extra one dropped.
 - The title and the page's own count disagree on pack size: the fact is blank and the row is flagged.
 - The price is more than 50% below the old price: the fact is kept, and the row is flagged for a look.
-- The free daily limit runs out: pages not read yet are marked failed, and can be run again later.
+- Every service has stopped: pages not read yet are marked failed, and can be run again later.
 
 ## Requirements *(mandatory)*
 
@@ -94,8 +113,15 @@ An analyst tries 3 pages first, then runs all 40, and is told which rows to look
 - **FR-008**: A fact the page doesn't state MUST be blank and flagged.
 - **FR-009**: Users MUST be able to run chosen pages only, and to run only the flagged or failed rows again.
 - **FR-010**: The run MUST end by comparing pages given with rows written, and list every row to check.
-- **FR-011**: The key MUST be read from the environment and never stored in the repo or printed.
+- **FR-011**: Keys MUST be read from the environment and never stored in the repo or printed.
 - **FR-012**: Saved pages MUST NOT be changed.
+- **FR-013**: When a service can't continue, the run MUST move to the next one in a fixed order, starting with the
+  batch that failed, and MUST keep every page already read.
+- **FR-014**: Every row read by a model MUST name the service and model that read it.
+- **FR-015**: The same checks MUST apply to every model, and a failed check MUST NOT cause a switch.
+- **FR-016**: Each switch MUST be printed with its reason.
+- **FR-017**: A second key for the same service MUST be used only if the first is rejected, never to get past a limit.
+- **FR-018**: Users MUST be able to choose one service for a run, to test it.
 
 ### Key Entities
 
@@ -112,6 +138,7 @@ An analyst tries 3 pages first, then runs all 40, and is told which rows to look
 - **SC-003**: All 12 trap pages match the answers in the trap list.
 - **SC-004**: The 38 readable pages match an answer sheet written by reading them, or are flagged.
 - **SC-005**: An analyst can find the page behind any row from its file name alone.
+- **SC-006**: If one service stops partway, the run still gives 40 rows, and no finished page is read again.
 
 ## Assumptions
 
