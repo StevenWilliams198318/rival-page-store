@@ -37,6 +37,9 @@ You need [uv](https://docs.astral.sh/uv/). Run these from the project folder.
 You will see each page as it is fetched, each wait, and a final count of links given against rows
 in the store. Failed links are listed with the command that tries only those again.
 
+If your computer couldn't reach Firecrawl for some links, add `--connection-errors-only` to that command. It
+skips links the rival's site has already answered, such as pages that no longer exist.
+
 To keep a live run, commit its new folder in `store/`.
 
 Run the tests with `uv run pytest`. To rebuild the November folder, delete it and run

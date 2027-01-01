@@ -4,6 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
+import requests
 from firecrawl.v2.utils.error_handler import (
     InternalServerError,
     RateLimitError,
@@ -212,3 +213,26 @@ def test_supplied_copies_are_stored_byte_for_byte():
     assert len(saved) == 4
     for r in saved:
         assert (folder / r["page_file"]).read_bytes() == by_key[key(r["url"])].encode("utf-8")
+
+
+def test_connection_errors_can_be_rerun_without_the_404s(monkeypatch, tmp_path, capsys):
+    source = tmp_path / "links.csv"
+    source.write_text(f"link_id,link\nA1,{URL}\nA2,{URL}2\nA3,{URL}3\n")
+    timeout = requests.ConnectTimeout("timed out")
+    run(monkeypatch, tmp_path, FakeClient(page("gone", 404), timeout, timeout), str(source))
+    assert "Try only the 2 that never reached Firecrawl" in capsys.readouterr().out
+    folder = next((tmp_path / "store").iterdir())
+    index = folder / "index.csv"  # give A3 the wording that older runs wrote
+    head, _, last = index.read_text().rpartition("could not reach Firecrawl: ConnectTimeout")
+    index.write_text(head + "ConnectTimeout: HTTPSConnectionPool(host='api.firecrawl.dev')" + last)
+
+    client = FakeClient(page("TV $2", url=URL + "2"), page("TV $3", url=URL + "3"))
+    run(monkeypatch, tmp_path, client, "--rerun-failed", str(folder), "--connection-errors-only")
+    rows = Snapshot.open(folder).rows
+    assert [r["status"] for r in rows] == ["failed", "saved", "saved"]
+    assert len(client.calls) == 2 and "404" in rows[0]["reason"]
+
+
+def test_connection_errors_are_not_retried_automatically():
+    result = fetch(FakeClient(requests.ConnectTimeout("timed out")))
+    assert (result.status, result.attempts) == ("failed", 1)

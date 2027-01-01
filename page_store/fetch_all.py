@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 from firecrawl import Firecrawl
 from firecrawl.v2.utils.error_handler import PaymentRequiredError, UnauthorizedError
 
-from .fetcher import Result, fetch_page
+from .fetcher import Result, fetch_page, never_reached_firecrawl
 from .links import read_links
 from .store import Snapshot
 
@@ -25,10 +25,14 @@ def main() -> int:
     parser.add_argument("--limit", type=int, help="only the first N links, for a trial run")
     parser.add_argument("--rerun-failed", type=Path, metavar="FOLDER",
                         help="try only the failed links of an earlier run again")
+    parser.add_argument("--connection-errors-only", action="store_true",
+                        help="with --rerun-failed: leave out links the rival site answered, such as 404s")
     parser.add_argument("--store", type=Path, default=Path("store"))
     args = parser.parse_args()
     if bool(args.links) == bool(args.rerun_failed):
         parser.error("give either a links CSV or --rerun-failed FOLDER")
+    if args.connection_errors_only and not args.rerun_failed:
+        parser.error("--connection-errors-only needs --rerun-failed FOLDER")
 
     load_dotenv()
     key = os.environ.get("FIRECRAWL_API_KEY") or os.environ.get("FIRECRAWL_KEY")
@@ -40,6 +44,9 @@ def main() -> int:
     if args.rerun_failed:
         snapshot = Snapshot.open(args.rerun_failed)
         links = snapshot.failed_links()
+        if args.connection_errors_only:
+            unreached = {r["link_id"] for r in snapshot.rows if never_reached_firecrawl(r["reason"])}
+            links = [link for link in links if link.link_id in unreached]
         expected = {r["link_id"] for r in snapshot.rows}
     else:
         links = read_links(args.links, args.url_column)[: args.limit]
@@ -70,7 +77,11 @@ def main() -> int:
     for r in failed:
         print(f"  FAILED {r['link_id']}: {r['url'] or '(no link)'} ({r['reason']})")
     if failed:
-        print(f"Try those again: uv run python -m page_store.fetch_all --rerun-failed {snapshot.folder}")
+        rerun = f"uv run python -m page_store.fetch_all --rerun-failed {snapshot.folder}"
+        print(f"Try those again: {rerun}")
+        unreached = sum(never_reached_firecrawl(r["reason"]) for r in failed)
+        if unreached:
+            print(f"Try only the {unreached} that never reached Firecrawl: {rerun} --connection-errors-only")
     missing = expected - {r["link_id"] for r in snapshot.rows}
     if missing:
         print(f"ERROR: rows missing from the store: {sorted(missing)}", file=sys.stderr)

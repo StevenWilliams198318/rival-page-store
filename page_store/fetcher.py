@@ -85,6 +85,11 @@ def _scrape(client, url: str):
     return markdown, status, landed_on
 
 
+def never_reached_firecrawl(reason: str) -> bool:
+    """True when our own connection failed. Also reads the wording used by older runs."""
+    return bool(re.match(r"could not reach Firecrawl|\w*(Timeout|ConnectionError|SSLError): ", reason))
+
+
 def page_problem(markdown: str) -> str:
     """Why this text is not a usable product page, or "" if nothing looks wrong."""
     if not markdown.strip():
@@ -114,7 +119,9 @@ def fetch_page(client, url: str, retrying: Retrying | None = None) -> Result:
         raise  # Bad key or no credits: every page would fail, so stop the run.
     except PageStatusError as error:
         return Result("failed", str(error), error.markdown, error.status_code, attempts)
-    except (FirecrawlError, requests.RequestException) as error:
+    except requests.RequestException as error:  # no answer from Firecrawl, so nothing about the page
+        return Result("failed", f"could not reach Firecrawl: {type(error).__name__}", attempts=attempts)
+    except FirecrawlError as error:
         reason = f"{type(error).__name__}: {error}"[:300]
         return Result("failed", reason, attempts=attempts)
 
