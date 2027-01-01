@@ -23,10 +23,10 @@ every model, so every answer has the same boxes. Keep the models in one ordered 
 
 | Order | Service | Model | Key in `.env` |
 |---|---|---|---|
-| 1 | OpenRouter | `z-ai/glm-5.3:free` | `OPENROUTER_API_KEY`, or `OPENROUTER_API_KEY_2` if the first is rejected |
-| 2 | Groq | `openai/gpt-oss-120b` | `GROQ_API_KEY` |
-| 3 | NVIDIA | `nvidia/nemotron-3.5-super-vl-120b-a12b` | `NVIDIA_API_KEY` |
-| 4 | Z.ai | `glm-4.7-flash` | `ZAI_API_KEY` |
+| 1 | OpenRouter | `z-ai/glm-5.3:free` | `OPENROUTER_KEY`, or `OPENROUTER_SECOND_KEY` if the first is rejected |
+| 2 | Groq | `openai/gpt-oss-120b` | `GROQ_KEY` |
+| 3 | NVIDIA | `nvidia/nemotron-3.5-super-vl-120b-a12b` | `NVIDIA_KEY` |
+| 4 | Z.ai | `glm-4.7-flash` | `ZAI_KEY` |
 
 Ask the first three for strict structured output. Z.ai doesn't offer that, so ask it for JSON and put the form in the
 instructions. Skip a service that has no key, and say so. Never print a key, write it to a file or commit it.
