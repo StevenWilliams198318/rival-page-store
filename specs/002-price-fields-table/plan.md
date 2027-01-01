@@ -2,7 +2,7 @@
 
 **Branch**: `002-price-fields-table` | **Date**: 2027-01-01 | **Spec**: [spec.md](./spec.md)
 
-**Status**: Waiting for approval
+**Status**: Approved on 2027-01-01, with the everyday price in the price column
 
 ## Summary
 
@@ -76,6 +76,7 @@ price_table/
 ├── models.py          # the Pydantic form, the ordered list of services, and when to switch
 ├── checks.py          # checks each quote and value against its page
 ├── extract.py         # command: run pages, write the table, list rows to check
+├── compare.py         # command: compare a finished table with the answer sheet
 └── capture-2026-11-16/   # output: price_fields.csv and README.md
 prompts/field_extractor.md   # the Claude Code prompt that builds this
 prompts/read_page.md         # the instructions sent to the model

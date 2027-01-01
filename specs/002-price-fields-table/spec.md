@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-01
 
-**Status**: Draft, waiting for approval. No extractor code has been written.
+**Status**: Approved on 2027-01-01. Built and tested with fake models; not yet run with a real key.
 
 **Input**: User description: "Build the price fields table. It turns every rival page we saved into four
 facts: the price, whether it's in stock, the pack size, and whether it's for members only. Every fact comes

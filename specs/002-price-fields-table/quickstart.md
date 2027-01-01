@@ -1,7 +1,5 @@
 # Quickstart: Price Fields Table
 
-The commands below are the plan. They will work once the extractor is built.
-
 ## Save the keys
 
 1. Create a key at [openrouter.ai/keys](https://openrouter.ai/keys). No credits are needed. Keys for the backup
@@ -19,7 +17,11 @@ Never paste a key into a chat, a prompt or any other file. If one leaks, delete 
 | Test 3 trap pages | `uv run python -m price_table.extract --files target-15398203.md walmart-917346082.md target-89496245.md` | 3 rows |
 | Test a backup | Add `--provider groq` (or `nvidia`, `zai`) to the command above | The same 3 answers |
 | Run all 40 | `uv run python -m price_table.extract` | 40 rows, 2 of them failed |
-| Retry flagged or failed rows | `uv run python -m price_table.extract --flagged-only` | Only those rows change |
+| Carry on after a stop | The same command again | Only pages without facts are read |
+| Read flagged rows again | `uv run python -m price_table.extract --flagged-only` | Only those rows change |
+| Compare with the answer sheet | `uv run python -m price_table.compare` | 0 wrong facts |
+
+Trial runs go in `price_table/test-runs/`, which Git ignores. They never touch the real table.
 
 The 3 test pages cover one trap each:
 

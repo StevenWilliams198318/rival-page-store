@@ -1,4 +1,4 @@
-# Rival page store
+# Rival page store and price fields table
 
 One place that holds every Walmart and Target page we are watching. Each link sits next to a saved
 copy of its page. A page that won't load keeps its row and is marked **FAILED** with the reason.
@@ -15,6 +15,23 @@ Every link has a row in both tables, with its saved copy or the reason it failed
 The failed pages are kept too, so each reason can be checked.
 [What we found, and why the links and copies won't pair](specs/001-rival-page-store/research.md).
 
+## The price fields table
+
+Reads each saved page and writes down four facts, each with the line that proves it: the price, whether it is in stock,
+the pack size, and whether the page shows a members-only price. It uses all 40 copies from 16 November 2026, which are
+in [`store/copies-2026-11-16/`](store/copies-2026-11-16/pages) as one file per page.
+
+There are three layers, and code has the final say:
+
+1. **Written rules.** The [instructions](prompts/read_page.md) tell the model what counts as each fact.
+2. **A fixed form.** Pydantic refuses any answer that doesn't fit.
+3. **Checks in code.** Python checks every quote and value against the saved page. A fact that fails is left blank
+   and the row is flagged.
+
+[How to run it](specs/002-price-fields-table/quickstart.md) ·
+[Fake deal traps we found](specs/002-price-fields-table/fake-deal-traps.md) ·
+[Prompt for Claude Code](prompts/field_extractor.md)
+
 ## What is here
 
 | Path | What it holds |
@@ -22,14 +39,15 @@ The failed pages are kept too, so each reason can be checked.
 | `store/<snapshot>/README.md` | The table to read: every link, its status and its saved copy |
 | `store/<snapshot>/index.csv` | The same rows for later stages to read |
 | `store/<snapshot>/pages/` | The page copies, exactly as received |
-| `prompts/page_fetcher.md` | The Claude Code prompt for the page fetcher |
+| `prompts/` | The Claude Code prompts, and the instructions sent to the AI models |
 | `data/` | The links list and the supplied copies, as received |
 | `specs/`, `.specify/` | [Spec Kit](https://github.github.io/spec-kit/) documents: principles, spec, plan and tasks |
 | `page_store/` | The fetcher: Firecrawl to load pages, Tenacity to retry rate limits |
+| `price_table/` | The price fields extractor: free AI models to read pages, Python to check every answer |
 
 Every run gets its own dated folder, so a new fetch never overwrites an older capture.
 
-## Run it
+## Run the page fetcher
 
 You need [uv](https://docs.astral.sh/uv/). Run these from the project folder.
 

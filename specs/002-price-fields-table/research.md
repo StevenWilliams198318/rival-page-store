@@ -63,10 +63,10 @@ and the value against the saved page. The checks are listed in [data-model.md](.
 
 ## Which price goes in the price column
 
-**Proposed**: the price anyone can pay. On RL-037 that is $169.99, with members only "yes" and the quote "Target
+**Decision**, approved on 2027-01-01: the price anyone can pay. On RL-037 that is $169.99, with members only "yes" and the quote "Target
 Circle 360 price $129.99". Both prices stay visible, and the low one can't be mistaken for the normal one.
 
-**Alternative**: put $129.99 in the price column with members only "yes". A later step that forgets to read the
+**Rejected**: put $129.99 in the price column with members only "yes". A later step that forgets to read the
 members-only column would then treat it as a normal price.
 
 ## What proves "members only: no"

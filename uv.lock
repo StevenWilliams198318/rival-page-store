@@ -1078,6 +1078,8 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "firecrawl-py" },
+    { name = "httpx" },
+    { name = "pydantic" },
     { name = "python-dotenv" },
     { name = "tenacity" },
 ]
@@ -1090,6 +1092,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "firecrawl-py", specifier = ">=4.63,<5" },
+    { name = "httpx", specifier = ">=0.28" },
+    { name = "pydantic", specifier = ">=2.10,<3" },
     { name = "python-dotenv" },
     { name = "tenacity", specifier = ">=9" },
 ]

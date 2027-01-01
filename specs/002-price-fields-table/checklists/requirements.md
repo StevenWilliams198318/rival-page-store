@@ -11,4 +11,4 @@
 - [x] Edge cases, scope and assumptions are stated
 - [x] User scenarios cover the primary flows
 
-Still to be confirmed with the plan: which price goes in the price column (FR-006).
+Confirmed with the plan on 2027-01-01: the price column holds the everyday price (FR-006).
