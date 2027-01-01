@@ -15,7 +15,7 @@ Never paste a key into a chat, a prompt or any other file. If one leaks, delete 
 | Step | Command | Expect |
 |---|---|---|
 | Test 3 trap pages | `uv run python -m price_table.extract --files target-15398203.md walmart-917346082.md target-89496245.md` | 3 rows |
-| Test a backup | Add `--provider groq` (or `nvidia`, `zai`) to the command above | The same 3 answers |
+| Test a backup | Add `--provider groq` (or `nvidia`) to the command above | The same 3 answers |
 | Run all 40 | `uv run python -m price_table.extract` | 40 rows, 2 of them failed |
 | Carry on after a stop | The same command again | Only pages without facts are read |
 | Read flagged rows again | `uv run python -m price_table.extract --flagged-only` | Only those rows change |

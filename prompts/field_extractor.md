@@ -26,10 +26,8 @@ every model, so every answer has the same boxes. Keep the models in one ordered 
 | 1 | OpenRouter | `z-ai/glm-5.3:free` | `OPENROUTER_KEY`, or `OPENROUTER_SECOND_KEY` if the first is rejected |
 | 2 | Groq | `openai/gpt-oss-120b` | `GROQ_KEY` |
 | 3 | NVIDIA | `nvidia/nemotron-3.5-super-vl-120b-a12b` | `NVIDIA_KEY` |
-| 4 | Z.ai | `glm-4.7-flash` | `ZAI_KEY` |
 
-Ask the first three for strict structured output. Z.ai doesn't offer that, so ask it for JSON and put the form in the
-instructions. Skip a service that has no key, and say so. Never print a key, write it to a file or commit it.
+Ask for strict structured output, and only add a service that offers it. Skip a service that has no key, and say so. Never print a key, write it to a file or commit it.
 
 **Switching.** Start with the first service. For a short rate limit, wait and try again. Move to the next service when
 the daily limit is used up, the limit won't clear, no full answer comes within 90 seconds, the key is rejected, the model is gone or down, or it can't fill

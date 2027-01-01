@@ -17,6 +17,9 @@ The failed pages are kept too, so each reason can be checked.
 
 ## The price fields table
 
+**[Open the table](price_table/capture-2026-11-16/README.md)** ([CSV](price_table/capture-2026-11-16/price_fields.csv)):
+40 pages, 35 ok, 3 to check, 2 failed. The 2 failed pages are error pages. The 3 to check are more than 50% off.
+
 Reads each saved page and writes down four facts, each with the line that proves it: the price, whether it is in stock,
 the pack size, and whether the page shows a members-only price. It uses all 40 copies from 16 November 2026, which are
 in [`store/copies-2026-11-16/`](store/copies-2026-11-16/pages) as one file per page.

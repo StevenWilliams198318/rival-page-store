@@ -18,7 +18,7 @@ SAVED = {p.file_name: p for p in load_pages(PAGES)}
 with open(ANSWERS, newline="") as f:
     EXPECTED = {r["file_name"]: r for r in csv.DictReader(f)}
 KEYS = {"OPENROUTER_KEY": "or-1", "OPENROUTER_SECOND_KEY": "or-2", "GROQ_KEY": "gq",
-        "NVIDIA_KEY": "nv", "ZAI_KEY": "za"}
+        "NVIDIA_KEY": "nv"}
 SHARK, JBL, PS5 = "target-15398203.md", "walmart-917346082.md", "target-89496245.md"
 
 
@@ -326,11 +326,11 @@ def test_a_failed_check_never_switches(go):
 
 
 def test_every_service_failing_keeps_all_rows_and_can_resume(go):
-    fake = FakeServices(openrouter=[good, DAILY], groq=[DAILY], nvidia=[refuse(410)], zai=[refuse(401)])
+    fake = FakeServices(openrouter=[good, DAILY], groq=[DAILY], nvidia=[refuse(401)])
     code, rows, _ = go(fake)
     assert code == 1 and len(rows) == 40
     assert sum(r["status"] == "failed" for r in rows.values()) == 35
-    assert len(fake.calls) == 5  # no service is asked again after it stopped
+    assert len(fake.calls) == 4  # no service is asked again after it stopped
     fake = FakeServices()
     code, rows, _ = go(fake)
     assert code == 0 and len(fake.calls) == 7 and sum(r["status"] == "failed" for r in rows.values()) == 2
@@ -342,7 +342,7 @@ def test_flagged_only_reads_only_flagged_rows(go):
     go(fake, "--flagged-only")
     assert sorted(SAVED[n].copy_label for *_, names, _ in fake.calls for n in names) == ["RL-020", "RL-023", "RL-026"]
     dead = [refuse(410)]
-    code, rows, _ = go(FakeServices(openrouter=dead, groq=dead, nvidia=dead, zai=dead), "--flagged-only")
+    code, rows, _ = go(FakeServices(openrouter=dead, groq=dead, nvidia=dead), "--flagged-only")
     assert code == 1 and rows["target-87453619.md"]["price"] == "17.99"  # proven facts survive a failed second look
 
 
@@ -370,10 +370,7 @@ def test_every_service_gets_the_same_instructions_and_form(go):
         go(fake, "--files", SHARK, "--provider", service.name)
         body = fake.calls[0][3]
         assert body["model"] == service.model and "a price for one item in a pack" in body["messages"][0]["content"]
-        if service.enforces_form:
-            assert body["response_format"]["json_schema"]["strict"] is True
-        else:
-            assert '"members_only_quote"' in body["messages"][0]["content"]
+        assert body["response_format"]["json_schema"]["strict"] is True
 
 
 def test_the_form_is_allowed_by_strict_mode():
@@ -383,5 +380,5 @@ def test_the_form_is_allowed_by_strict_mode():
 
 
 def test_pages_are_sent_word_for_word():
-    content = messages_for(SERVICES[0], [SAVED[SHARK]])[1]["content"]
+    content = messages_for([SAVED[SHARK]])[1]["content"]
     assert SAVED[SHARK].text in content

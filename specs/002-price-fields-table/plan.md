@@ -7,7 +7,7 @@
 ## Summary
 
 Write the 40 November copies to a folder as page files. Send the 38 readable ones to a free model, 5 at a
-time, and ask for four facts with a quoted line each. Start with OpenRouter, and move to Groq, NVIDIA, then Z.ai if a
+time, and ask for four facts with a quoted line each. Start with OpenRouter, and move to Groq, then NVIDIA, if a
 service can't continue. Python then checks every answer against the saved page before it goes in the
 table. See [research.md](./research.md) for the choices.
 
@@ -41,7 +41,7 @@ table. See [research.md](./research.md) for the choices.
 
 **Language/Version**: Python 3.11+, run with uv
 
-**Primary Dependencies**: pydantic (the form), httpx (calls all four services), tenacity and python-dotenv (already used)
+**Primary Dependencies**: pydantic (the form), httpx (calls all three services), tenacity and python-dotenv (already used)
 
 **Storage**: Files in `store/` and `price_table/`, committed to GitHub
 

@@ -51,7 +51,6 @@ class Service:
     url: str
     model: str
     key_names: tuple[str, ...]  # a later key is used only if the one before it is rejected
-    enforces_form: bool = True
     options: dict = field(default_factory=dict)
 
 
@@ -61,16 +60,12 @@ SERVICES = (
             ("OPENROUTER_KEY", "OPENROUTER_SECOND_KEY"),
             options={"reasoning": {"effort": "low"}, "max_tokens": 16000,
                      "provider": {"require_parameters": True}}),
-    # The two slow services are told not to think at length first. The checks are the same for all.
     # Groq counts the answer allowance towards its 8,000 tokens a minute, so keep it small.
     Service("groq", "https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-120b",
             ("GROQ_KEY",), options={"reasoning_effort": "low", "max_completion_tokens": 4000}),
     Service("nvidia", "https://integrate.api.nvidia.com/v1/chat/completions",
             "nvidia/nemotron-3.5-super-vl-120b-a12b", ("NVIDIA_KEY",),
             options={"reasoning_effort": "none", "max_tokens": 4000}),
-    Service("zai", "https://api.z.ai/api/paas/v4/chat/completions", "glm-4.7-flash",
-            ("ZAI_KEY",), enforces_form=False,
-            options={"thinking": {"type": "disabled"}, "max_tokens": 4000}),
 )
 
 
@@ -115,11 +110,8 @@ class AllStopped(Exception):
     """No service is left."""
 
 
-def messages_for(service: Service, pages: list[Page]) -> list[dict]:
+def messages_for(pages: list[Page]) -> list[dict]:
     instructions = INSTRUCTIONS.read_text(encoding="utf-8").split("\n---\n", 1)[1].strip()
-    if not service.enforces_form:
-        instructions += ("\n\nAnswer with JSON only, in exactly this form. Use null for an empty box.\n"
-                         + json.dumps(Batch.model_json_schema()))
     sent = "\n\n".join(f'<page file_name="{p.file_name}">\n{p.text}\n</page>' for p in pages)
     return [{"role": "system", "content": instructions}, {"role": "user", "content": sent}]
 
@@ -154,15 +146,13 @@ def _say_why(service: Service, key: str, reply: httpx.Response) -> None:
 
 def post_once(client: httpx.Client, service: Service, key: str, pages: list[Page]) -> Batch:
     """One request. Returns a filled-in form or raises a ServiceProblem."""
-    answer_form = {"type": "json_object"}
-    if service.enforces_form:
-        answer_form = {"type": "json_schema", "json_schema": {
-            "name": "price_facts", "strict": True, "schema": Batch.model_json_schema()}}
+    answer_form = {"type": "json_schema", "json_schema": {
+        "name": "price_facts", "strict": True, "schema": Batch.model_json_schema()}}
     too_slow = TooSlow(f"no full answer within {LONGEST_ANSWER_SECONDS}s")
     started, body = time.monotonic(), b""
     try:
         with client.stream("POST", service.url, headers={"Authorization": f"Bearer {key}"}, json={
-                "model": service.model, "messages": messages_for(service, pages),
+                "model": service.model, "messages": messages_for(pages),
                 "temperature": 0, "response_format": answer_form, **service.options}) as head:
             # The client's own timeout only notices silence. A service can also send blanks to keep
             # the line open, so the total is limited here too.
