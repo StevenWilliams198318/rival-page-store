@@ -35,5 +35,6 @@
 
 - [x] T012 [US3] Add trial, flagged-only and resume runs in price_table/extract.py
 - [x] T013 [US3] Compare a table with the answer sheet in price_table/compare.py
-- [ ] T014 [US3] Run the 3 trial pages with a real key, on each service with a key
+- [x] T014 [US3] Run the 3 trial pages with a real key (OpenRouter and Groq right; NVIDIA and Z.ai silent, see research.md)
+- [x] T016 [US4] Limit each answer to 90 seconds in price_table/models.py
 - [ ] T015 [US3] Run all 40, compare, check flagged rows and 5 random rows, and push the table

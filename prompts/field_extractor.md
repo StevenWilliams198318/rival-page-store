@@ -32,7 +32,7 @@ Ask the first three for strict structured output. Z.ai doesn't offer that, so as
 instructions. Skip a service that has no key, and say so. Never print a key, write it to a file or commit it.
 
 **Switching.** Start with the first service. For a short rate limit, wait and try again. Move to the next service when
-the daily limit is used up, the limit won't clear, the key is rejected, the model is gone or down, or it can't fill
+the daily limit is used up, the limit won't clear, no full answer comes within 90 seconds, the key is rejected, the model is gone or down, or it can't fill
 in the form after a second try. Then:
 - Send the batch that failed to the next service, and stay there for the rest of the run.
 - Keep every page already done. Save after each batch, so nothing is read twice.

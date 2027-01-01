@@ -5,7 +5,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from price_table import extract
+from price_table import extract, models
 from price_table.checks import check
 from price_table.compare import differences
 from price_table.models import SERVICES, Batch, PageFacts, messages_for
@@ -269,6 +269,7 @@ def test_a_wait_over_a_minute_counts_as_used_up(go):
     (refuse(402), 1),
     (refuse(503), 2),
     (httpx.ConnectError("no route"), 2),
+    (httpx.ReadTimeout("silent"), 1),
     (httpx.Response(200, json={"error": {"code": 502, "message": "upstream"}}), 2),
     (httpx.Response(200, json={"choices": [{"message": {"content": "Sorry, I can't"}}]}), 2),
     (httpx.Response(200, json={"choices": [{"message": {"content": None}}]}), 2),
@@ -281,6 +282,31 @@ def test_other_problems_move_on(go, outcome, tries):
     code, rows, _ = go(fake, "--files", SHARK)
     assert code == 0 and fake.order == ["openrouter"] * tries + ["groq"]
     assert rows[SHARK]["provider"] == "groq"
+
+
+def test_a_service_that_only_keeps_the_line_open_is_left_behind(go, monkeypatch, capsys):
+    clock = iter(range(0, 10**6, 20))  # 20 seconds pass between looks at the clock
+    monkeypatch.setattr(models.time, "monotonic", lambda: next(clock))
+    sent = []
+
+    def blanks():
+        while len(sent) < 1000:
+            sent.append(1)
+            yield b" "
+
+    fake = FakeServices(openrouter=[lambda names: httpx.Response(200, content=blanks())])
+    _, rows, waits = go(fake, "--files", SHARK)
+    assert fake.order == ["openrouter", "groq"] and waits == [] and len(sent) < 10
+    assert rows[SHARK]["provider"] == "groq"
+    assert "no full answer within 90s. switching to groq" in capsys.readouterr().out
+
+
+def test_ctrl_c_ends_without_a_traceback(monkeypatch, capsys):
+    def stop(*_):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(extract, "run", stop)
+    monkeypatch.setattr("sys.argv", ["extract"])
+    assert extract.main() == 130 and "Stopped by you" in capsys.readouterr().out
 
 
 def test_a_service_without_a_key_is_skipped(go, capsys):

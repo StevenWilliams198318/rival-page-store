@@ -46,6 +46,20 @@ rejected.
 At 5 pages a request, the 38 readable pages take 8 requests, so a full run fits inside OpenRouter's 50 a day. Backups
 matter mainly for repeated runs in a day, or when a model is down.
 
+## First real test
+
+On 1 January 2027 the 3 trial pages were run on all four services:
+
+| Service | Result |
+|---|---|
+| OpenRouter | All 12 facts right, after one rate limit that cleared |
+| Groq | All 12 facts right |
+| NVIDIA | No answer before the run was stopped by hand |
+| Z.ai | No answer before the run was stopped by hand |
+
+Why the last two were silent isn't known. The script asked for the whole answer at once and allowed 3 minutes, so a busy
+service and a slow model look the same. Both now get a request without long thinking, and every service has 90 seconds.
+
 ## When to switch
 
 **Decision**: between batches, when a service can't continue. A short rate limit is waited out first. The run

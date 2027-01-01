@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Literal
@@ -15,6 +16,7 @@ from page_store.fetcher import RETRY_WAITS_SECONDS
 from .pages import Page
 
 INSTRUCTIONS = Path(__file__).parent.parent / "prompts" / "read_page.md"
+LONGEST_ANSWER_SECONDS = 90  # for one answer; a service that takes longer is left behind
 LONGEST_ASKED_WAIT_SECONDS = 60  # a service that asks for longer is treated as used up
 
 
@@ -59,14 +61,16 @@ SERVICES = (
             ("OPENROUTER_KEY", "OPENROUTER_SECOND_KEY"),
             options={"reasoning": {"effort": "low"}, "max_tokens": 16000,
                      "provider": {"require_parameters": True}}),
+    # The two slow services are told not to think at length first. The checks are the same for all.
     # Groq counts the answer allowance towards its 8,000 tokens a minute, so keep it small.
     Service("groq", "https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-120b",
             ("GROQ_KEY",), options={"reasoning_effort": "low", "max_completion_tokens": 4000}),
     Service("nvidia", "https://integrate.api.nvidia.com/v1/chat/completions",
             "nvidia/nemotron-3.5-super-vl-120b-a12b", ("NVIDIA_KEY",),
-            options={"reasoning_effort": "low", "max_tokens": 16000}),
+            options={"reasoning_effort": "none", "max_tokens": 4000}),
     Service("zai", "https://api.z.ai/api/paas/v4/chat/completions", "glm-4.7-flash",
-            ("ZAI_KEY",), enforces_form=False, options={"max_tokens": 16000}),
+            ("ZAI_KEY",), enforces_form=False,
+            options={"thinking": {"type": "disabled"}, "max_tokens": 4000}),
 )
 
 
@@ -85,6 +89,10 @@ class Unavailable(ServiceProblem):
 
 class UsedUp(ServiceProblem):
     pass
+
+
+class TooSlow(ServiceProblem):
+    """Not tried again: a second wait as long would only hold up the run."""
 
 
 class Down(ServiceProblem):
@@ -126,7 +134,7 @@ def _problem(status: int, body: str, retry_after: str | None) -> ServiceProblem:
         daily = re.search(r"per[\s-]day|daily|\b[RT]PD\b|insufficient balance|exceeded your current quota", body, re.I)
         if daily or (wait or 0) > LONGEST_ASKED_WAIT_SECONDS:
             return UsedUp("free limit used up (HTTP 429)")
-        return RateLimited("rate limit didn't clear (HTTP 429)", wait)
+        return RateLimited("rate limited (HTTP 429)", wait)
     if status >= 500 or status == 408:
         return Down(f"service is down (HTTP {status})")
     if status == 402:
@@ -150,15 +158,26 @@ def post_once(client: httpx.Client, service: Service, key: str, pages: list[Page
     if service.enforces_form:
         answer_form = {"type": "json_schema", "json_schema": {
             "name": "price_facts", "strict": True, "schema": Batch.model_json_schema()}}
+    too_slow = TooSlow(f"no full answer within {LONGEST_ANSWER_SECONDS}s")
+    started, body = time.monotonic(), b""
     try:
-        reply = client.post(service.url, headers={"Authorization": f"Bearer {key}"}, json={
-            "model": service.model, "messages": messages_for(service, pages),
-            "temperature": 0, "response_format": answer_form, **service.options})
+        with client.stream("POST", service.url, headers={"Authorization": f"Bearer {key}"}, json={
+                "model": service.model, "messages": messages_for(service, pages),
+                "temperature": 0, "response_format": answer_form, **service.options}) as head:
+            # The client's own timeout only notices silence. A service can also send blanks to keep
+            # the line open, so the total is limited here too.
+            for chunk in head.iter_bytes():
+                body += chunk
+                if time.monotonic() - started > LONGEST_ANSWER_SECONDS:
+                    raise too_slow
+        reply = httpx.Response(head.status_code, content=body)
+    except httpx.ReadTimeout:
+        raise too_slow from None
     except httpx.HTTPError as error:
         raise Down(f"could not reach the service ({type(error).__name__})") from None
     if reply.status_code != 200:
         _say_why(service, key, reply)
-        raise _problem(reply.status_code, reply.text, reply.headers.get("retry-after"))
+        raise _problem(reply.status_code, reply.text, head.headers.get("retry-after"))
     try:
         data = reply.json()
         # OpenRouter can answer 200 and put the real error inside.

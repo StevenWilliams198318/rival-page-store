@@ -18,7 +18,7 @@ from dotenv import load_dotenv
 from page_store.fetcher import page_problem
 
 from .checks import check, title
-from .models import SERVICES, AllStopped, Batch, Reader
+from .models import LONGEST_ANSWER_SECONDS, SERVICES, AllStopped, Batch, Reader
 from .pages import Page, load_pages
 
 BATCH_SIZE = 5
@@ -158,9 +158,11 @@ def run(args, client, sleep=time.sleep, keys=os.environ) -> int:
             if not stopped:
                 using = reader.left[0][0] if reader.left else None
                 print(f"[{start + 1}-{start + len(batch)} of {len(to_read)}] "
-                      + (f"{using.name} ({using.model})" if using else "no service to ask"), flush=True)
+                      + (f"{using.name} ({using.model}), waiting up to {LONGEST_ANSWER_SECONDS}s" if using else "no service to ask"), flush=True)
                 try:
+                    began = time.monotonic()
                     answer, service = reader.read(batch)
+                    print(f"      answered by {service.name} after {time.monotonic() - began:.0f}s")
                     for row in rows_from(batch, answer, service.name, service.model):
                         table.put(row)
                         show(row)
@@ -206,8 +208,13 @@ def main() -> int:
     args = parse()
     load_dotenv()
     # Only connecting is retried here. Everything else goes through the rules in models.py.
-    with httpx.Client(timeout=180, transport=httpx.HTTPTransport(retries=3)) as client:
-        return run(args, client)
+    timeout = httpx.Timeout(LONGEST_ANSWER_SECONDS, connect=10)
+    try:
+        with httpx.Client(timeout=timeout, transport=httpx.HTTPTransport(retries=3)) as client:
+            return run(args, client)
+    except KeyboardInterrupt:
+        print("\nStopped by you. Finished batches of a full run are kept: run the same command to carry on.")
+        return 130
 
 
 if __name__ == "__main__":

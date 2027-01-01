@@ -29,6 +29,7 @@ table. See [research.md](./research.md) for the choices.
 |---|---|
 | Short rate limit | Waits and tries again, with the same waits as the page fetcher, or as long as the service asks up to 60 seconds |
 | Daily limit used up, or the rate limit won't clear | Moves to the next service |
+| No full answer within 90 seconds | Moves to the next service at once, without trying again |
 | Key rejected | Tries the second key if there is one, then moves on |
 | Model gone or down | Tries once more if it is down, then moves on |
 | Answer doesn't fit the form | Asks once more, then moves on |
